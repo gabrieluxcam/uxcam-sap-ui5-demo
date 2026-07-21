@@ -15,10 +15,11 @@ Requires Node 20+.
 
 ```bash
 npm install
-# 1. Put your UXCam Web app key into webapp/index.html
-#    (replace YOUR_APP_KEY_HERE)
+# 1. Put your UXCam Web app key into BOTH webapp/index.html and
+#    webapp/launchpad.html (replace YOUR_APP_KEY_HERE)
 npm start
-# → http://localhost:8080/index.html
+# → http://localhost:8080/launchpad.html   (multi-app launchpad)
+# → http://localhost:8080/index.html       (standalone To-Do app)
 ```
 
 Verify: DevTools → Network → WS should show a Socket.IO connection to
@@ -43,6 +44,27 @@ never leaves the browser.
 | 8 | **User identity & properties** — `setUserIdentity` / `setUserProperty` on init | `App.controller.js` `onInit` |
 | 9 | **One snippet per document** — same-origin iframes and all UI5 components in one DOM are covered by a single install | `webapp/index.html` |
 
+## The launchpad: multiple apps, one SDK install
+
+`launchpad.html` is a portal shell in the spirit of a Fiori Launchpad: a tile
+home page that opens **four different apps in the same document**. The UXCam
+snippet lives **only in the shell HTML** — none of the apps ship their own —
+which answers the "do we install the SDK in every app?" question: one install
+per page/document, period.
+
+| Tile | What it is | What it proves about capture |
+|------|------------|------------------------------|
+| **To-Do List** | The unmodified masking-showcase component, dropped in as-is | Existing UI5 components embed without SDK changes |
+| **Forms & Controls** | ~20 control types (date/time pickers, combo boxes, sliders, radio/check, rating, step input...), a data table with statuses and progress bars, a growing list, carousel, expandable panel, message strips, and a **Popups** tab (Dialog, Popover, MessageBox, Toast, ActionSheet, BusyDialog — all `sap-ui-static`) | Capture fidelity across the sap.m control zoo, popup capture outside the view subtree |
+| **Forms & Controls → Live Stress tab** | A switch that drives 4 model mutations per second (counter, progress bar, slider, status, capped log list) plus an "Add 100 rows" burst | UI5's aggressive re-rendering under sustained mutation load — watch bandwidth in the WS frames |
+| **Orders** | List → detail navigation with element binding, per-order hash routes (`#/app/orders/order/4711`), a **container-masked Customer tab**, and a notes TextArea | SPA route changes appear on the replay timeline; masking composes with navigation |
+| **Embedded Page** | A same-origin iframe whose document has **no snippet**, containing an email input and a `data-uxc` block | The parent SDK captures same-origin iframes automatically, masking rules included |
+
+Navigation is hash-based (`#/home`, `#/app/{id}`), so tile opens, browser
+back/forward, and in-app drill-downs all show up as URL changes in the replay.
+The shell also fires `app_opened` / `order_opened` / `live_stress_toggled`
+custom events.
+
 ## UI5 integration pattern (the one-liner for customers)
 
 Masking any UI5 control, field or container:
@@ -57,8 +79,13 @@ Masking any UI5 control, field or container:
 
 ## Demo runbook
 
-1. `npm start`, open `http://localhost:8080/index.html?token=secret123&user=x` in Chrome (not headless/automated — bot UAs are skipped).
-2. Scripted flow: add a couple of todos → search/filter → open the profile dialog (avatar, top right) → type into each input → scroll the masked/unmasked panels → resize the window.
+1. `npm start`, open `http://localhost:8080/launchpad.html?token=secret123&user=x` in Chrome (not headless/automated — bot UAs are skipped).
+2. Scripted flow:
+   - **To-Do tile**: add a couple of todos → search/filter → open the profile dialog (avatar, top right) → type into each input → scroll the masked/unmasked panels.
+   - **Orders tile**: open an order → flip through Items / Customer (masked) / Notes tabs → type a note → back → open another order → browser back button.
+   - **Forms & Controls tile**: fill a few inputs on the Inputs tab → open every popup on the Popups tab → turn on Live Stress for ~30 seconds → "Add 100 rows" on the Data tab → scroll the growing list.
+   - **Embedded tile**: type in the iframe inputs, click the counter button.
+   - Resize the window somewhere along the way.
 3. Close the tab, wait a few minutes for the session to finalize, then replay it from the dashboard **on this machine with `npm start` still running** (see caveats).
 
 ## Why replays are portable-ish
