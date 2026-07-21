@@ -15,7 +15,9 @@
 			w.uxc = {
 				__t: q, __ak: 'gqvqcz7zrnez9bp',
 				__o: {
-					recordStylesheets: true,
+					// A/B toggle for replay debugging: append ?uxcss=off to record
+					// via the classic path (backend re-fetches CSS from its URLs).
+					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
 					occlusion: {
 						url: function (u) { return u; },
 						queryParams: ['token', 'sessionid']
