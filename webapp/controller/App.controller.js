@@ -1,11 +1,12 @@
 sap.ui.define([
 	"sap/ui/Device",
+	"sap/ui/core/Fragment",
 	"sap/ui/core/mvc/Controller",
 	"sap/ui/model/Filter",
 	"sap/ui/model/FilterOperator",
 	"sap/ui/model/json/JSONModel",
 	"sap/base/strings/formatMessage"
-], (Device, Controller, Filter, FilterOperator, JSONModel, formatMessage) => {
+], (Device, Fragment, Controller, Filter, FilterOperator, JSONModel, formatMessage) => {
 	"use strict";
 
 	return Controller.extend("sap.ui.demo.todo.controller.App", {
@@ -17,6 +18,46 @@ sap.ui.define([
 			this.getView().setModel(new JSONModel({
 				isMobile: Device.browser.mobile
 			}), "view");
+
+			if (window.uxc) {
+				window.uxc.setUserIdentity("erika.demo@sap-btp.example");
+				window.uxc.setUserProperty("plan", "btp-trial");
+			}
+		},
+
+		/**
+		 * Opens the user profile dialog (masking showcase). UI5 renders the
+		 * dialog into sap-ui-static, outside the view's DOM subtree.
+		 */
+		onOpenProfile() {
+			this._trackUxcamEvent("profile_dialog_opened");
+
+			this._pProfileDialog ??= Fragment.load({
+				id: this.getView().getId(),
+				name: "sap.ui.demo.todo.view.UserProfile",
+				controller: this
+			}).then((oDialog) => {
+				this.getView().addDependent(oDialog);
+				return oDialog;
+			});
+
+			this._pProfileDialog.then((oDialog) => oDialog.open());
+		},
+
+		onCloseProfile() {
+			this._pProfileDialog.then((oDialog) => oDialog.close());
+		},
+
+		/**
+		 * Sends a custom event to UXCam. No-op if the SDK is not loaded.
+		 *
+		 * @param {string} sName Event name
+		 * @param {object} [oProperties] Event properties
+		 */
+		_trackUxcamEvent(sName, oProperties) {
+			if (window.uxc && typeof window.uxc.event === "function") {
+				window.uxc.event(sName, oProperties || {});
+			}
 		},
 
 		/**
@@ -42,6 +83,8 @@ sap.ui.define([
 
 			oModel.setProperty("/todos", aTodos);
 			oModel.setProperty("/newTodo", "");
+
+			this._trackUxcamEvent("todo_added", { count: aTodos.length });
 		},
 
 		/**

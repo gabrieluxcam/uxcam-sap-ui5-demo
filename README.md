@@ -1,133 +1,87 @@
-![OpenUI5 logo](http://openui5.org/images/OpenUI5_new_big_side.png)
+# UXCam Web SDK × SAP UI5 Demo
 
-# sample-app
-> [OpenUI5](https://github.com/UI5/openui5) sample app using the [UI5 CLI](https://github.com/UI5/cli).
+A locally-run SAPUI5/Fiori app (based on SAP's official
+[openui5-sample-app](https://github.com/SAP/openui5-sample-app), Apache-2.0)
+instrumented with the **UXCam Web SDK** to demo session capture, replay, and
+privacy masking for SAP BTP / UI5 applications.
 
-[![REUSE status](https://api.reuse.software/badge/github.com/UI5/sample-app)](https://api.reuse.software/info/github.com/UI5/sample-app)
+Everything runs on `localhost` — nothing is hosted live. Session data still
+flows to UXCam's real servers over WSS, so recordings appear in the dashboard
+normally.
 
-## Live Demo
-A deployed version of the [sample-app](http://ui5.github.io/sample-app/index.html) is hosted on GitHub Pages.
+## Quick start
 
-## Prerequisites
-- The [UI5 CLI](https://github.com/UI5/cli).
-    - For installation instructions please see: [Installation](https://ui5.github.io/cli/stable/pages/CLI/#installation).
+Requires Node 20+.
 
-## Getting started
-1. Clone this repository and navigate into it
-    ```sh
-    git clone https://github.com/UI5/sample-app.git
-    cd sample-app
-    ```
-1. Install all dependencies
-    ```sh
-    npm install
-    ```
-
-1. Start a local server and run the application (http://localhost:8080/index.html)
-    ```sh
-    ui5 serve -o index.html
-    ```
-
-## Testing
-* Run [ESLint](https://eslint.org/) code validation
-    ```sh
-    npm run lint
-    ```
-* Start the [UI5 Test Runner](https://www.npmjs.com/package/ui5-test-runner) and execute the tests
-    ```sh
-    npm run test-runner
-    ```
-* Run both ESLint and UI5 Test Runner
-    ```sh
-    npm test
-    ```
-## Building
-### Option 1: Standard preload build
-1. Execute the build
-    ```sh
-    ui5 build -a
-    ```
-1. Run the result
-    1. Run a local HTTP server on the build results (`/dist` directory)  
-	(**Note:** This script is using the [local-web-server](https://www.npmjs.com/package/local-web-server) npm module, but you can use any HTTP server for that)
-        ```sh
-        npm run serve-dist
-        ```
-    1. Open the app at http://localhost:8000
-
-### Option 2: Self-contained build
-1. (Optional) Remove previous build results
-   ```sh
-   rm -rf ./dist
-   ```
-1. Execute the `self-contained` build to create a bundle with all of your applications runtime dependencies
-    ```sh
-    ui5 build self-contained -a
-    ```
-1. Run the result
-    1. Run a local HTTP server on the build results (`/dist` directory)  
-	(**Note:** This script is using the [local-web-server](https://www.npmjs.com/package/local-web-server) npm module, but you can use any HTTP server for that)
-        ```sh
-        npm run serve-dist
-        ```
-    1. Open the app at http://localhost:8000
-
-## Working with local dependencies
-
-For local development of your applications' dependencies (like OpenUI5 libraries) you can use [UI5 Workspaces](https://ui5.github.io/cli/stable/pages/Workspace/). This will allow you to make changes to those dependencies locally and see the impact in your application immediately.
-
-### Preparation
-The following needs to be done just once per setup.
-
-1. Clone the OpenUI5 repository and navigate into it
-    **Note:** The UI5 version must be 1.65.0 or higher, you can check that in the root `package.json` file
-    ```sh
-    git clone https://github.com/UI5/openui5.git
-    cd openui5
-    ```
-1. Install all dependencies (this also links all OpenUI5 libraries between each other)
-    ```sh
-    npm install
-    ```
-
-### Setup UI5 Workspace
-
-Would you like to work on the application project and one or more of its UI5 framework dependencies at the same time? We got you covered!
-
-1. Create a new file `ui5-workspace.yaml` in the root folder of the project, right next to the `ui5.yaml`
-2. In `ui5-workspace.yaml`, add the paths to the local dependencies you'd like to use from your local machine:
-    ```yaml
-    specVersion: workspace/1.0
-    metadata:
-        name: default
-    dependencyManagement:
-        resolutions:
-            # local path to OpenUI5. It will resolve all required libraries and transitive dependencies.
-            - path: /local/path/to/openui5
-    ```
-3. Start the development server with default dependency resolution
-    ```sh
-    npm run start
-    ```
-
-You can now make changes in your local OpenUI5 repository and see the impact directly when serving or building your application.
-
-If a dependency that is listed in `ui5.yaml` is omitted in the `resolutions` section of `ui5-workspace.yaml`, the library is resolved in the usual way by downloading it from the registry. For more information about dependency resolutions, check [here](https://ui5.github.io/cli/stable/pages/Workspace/#dependency-management).
-
-#### Non-default workspace
-
-The workspace feature always uses the `default` workspace and always attempts to resolve any dependencies from it. If you'd like to use the workspace for local development but want to resolve the libraries in the usual way by default, you can name the workspace and use that name later, for example like this:
-
-```yaml
-specVersion: workspace/1.0
-metadata:
-    name: local-dependencies # Not "default"
-dependencyManagement:
-    resolutions:
-        - path: /local/path/to/openui5
+```bash
+npm install
+# 1. Put your UXCam Web app key into webapp/index.html
+#    (replace YOUR_APP_KEY_HERE)
+npm start
+# → http://localhost:8080/index.html
 ```
 
-```sh
-# Starts a server with a named workspace
-npm run start -- -w local-dependencies
+Verify: DevTools → Network → WS should show a Socket.IO connection to
+`wss://websdk.uxcam.com` with `appKey`/`sessId` params and periodic binary
+`session_data` frames. The session appears in the dashboard a few minutes
+after you close the tab / go idle.
+
+## What this demo showcases
+
+Masking is **client-side, DOM-level, and ancestor-inherited** — sensitive data
+never leaves the browser.
+
+| # | Feature | Where |
+|---|---------|-------|
+| 1 | **Auto-masking heuristics** — `<Input type="Email">` and `<Input type="Tel">` are masked with zero config | User Profile dialog (avatar in the shell bar) |
+| 2 | **The risk case** — a plain, un-annotated IBAN input records **verbatim** | User Profile dialog |
+| 3 | **Field-level masking in UI5** — `CustomData key="uxc" value="obfuscated" writeToDom="true"` renders `data-uxc="obfuscated"` on the control's root element | User Profile dialog (second IBAN) |
+| 4 | **Container-level masking** — one `data-uxc` on a Panel masks every descendant; no per-field annotation needed | "Payment details" panel vs. the unmasked "Account overview" panel |
+| 5 | **The `sap-ui-static` trap** — UI5 renders dialogs/popovers at the end of `<body>`, *outside* the view subtree, so tagging the app root does NOT cover popups | User Profile dialog (inspect `#sap-ui-static` in Elements) |
+| 6 | **URL occlusion** — open `http://localhost:8080/index.html?token=secret123&user=x`; the replay URL shows `token=__occluded__` | Snippet config (`occlusion.queryParams`) in `webapp/index.html` |
+| 7 | **Custom events** — `todo_added`, `profile_dialog_opened` land in the dashboard event stream | `webapp/controller/App.controller.js` |
+| 8 | **User identity & properties** — `setUserIdentity` / `setUserProperty` on init | `App.controller.js` `onInit` |
+| 9 | **One snippet per document** — same-origin iframes and all UI5 components in one DOM are covered by a single install | `webapp/index.html` |
+
+## UI5 integration pattern (the one-liner for customers)
+
+Masking any UI5 control, field or container:
+
+```xml
+<Input value="DE89 3704 0044 0532 0130 00">
+    <customData>
+        <core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+    </customData>
+</Input>
 ```
+
+## Demo runbook
+
+1. `npm start`, open `http://localhost:8080/index.html?token=secret123&user=x` in Chrome (not headless/automated — bot UAs are skipped).
+2. Scripted flow: add a couple of todos → search/filter → open the profile dialog (avatar, top right) → type into each input → scroll the masked/unmasked panels → resize the window.
+3. Close the tab, wait a few minutes for the session to finalize, then replay it from the dashboard **on this machine with `npm start` still running** (see caveats).
+
+## Why replays are portable-ish
+
+- UI5 framework CSS loads from the **public CDN** (`sdk.openui5.org`, pinned to `1.136.7`) — replay styling works on any machine.
+- The app's own CSS is **inlined** into `index.html`, so it's captured into the snapshot itself.
+- Remaining local assets (the tiny UI5 logo) are absolutized to `http://localhost:8080/...` — replays fetch them only while the dev server runs on the viewing machine.
+
+## Caveats / gotchas
+
+| Caveat | Mitigation |
+|--------|------------|
+| App key may have a **domain allowlist** | Add `localhost`, or use a dedicated demo key; verify a localhost session lands in the dashboard *before* demo day |
+| Transport is **WebSocket-only** (no fallback) | Corporate Wi-Fi/VPN blocking WSS = silent no-record. Test on the venue network; keep a hotspot fallback |
+| Mixed content: HTTPS dashboard + `http://localhost` assets | Chrome treats localhost as a secure context — demo in Chrome |
+| Session **reconnection window** (~5 min) | Reload continues the same session; SDK re-inits on user gesture. For a clean new session clear `sessionStorage` keys `uxcam:0.1:*` |
+| **Bot detection** | Record manually, never via Playwright/Selenium |
+| **Shadow DOM not captured** | UI5 *Web Components* (`<ui5-input>`) won't replay; classic UI5 controls (light DOM) are fine |
+| Plain text inputs record **verbatim** | That's the demo narrative — but don't type real personal data while recording |
+| UI5 re-renders aggressively; sessions hard-capped at 50 MB | Irrelevant for a short demo; POC sizing note |
+
+## License
+
+Based on [SAP/openui5-sample-app](https://github.com/SAP/openui5-sample-app),
+licensed under Apache-2.0 (see `LICENSE.txt`). Demo instrumentation changes by
+UXCam.

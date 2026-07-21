@@ -2,7 +2,11 @@
 		<App>
 			<Page>
 				<customHeader>
-					<f:ShellBar core:require="{ Helper: 'sap/ui/demo/todo/util/Helper' }" title="{i18n>TITLE}" homeIcon="{:= Helper.resolvePath('./img/logo_ui5.png') }" />
+					<f:ShellBar core:require="{ Helper: 'sap/ui/demo/todo/util/Helper' }" title="{i18n>TITLE}" homeIcon="{:= Helper.resolvePath('./img/logo_ui5.png') }">
+						<f:profile>
+							<Avatar initials="EM" press=".onOpenProfile" tooltip="Open user profile"/>
+						</f:profile>
+					</f:ShellBar>
 				</customHeader>
 				<content>
 					<f:DynamicPage>
@@ -12,6 +16,7 @@
 							</f:DynamicPageHeader>
 						</f:header>
 						<f:content>
+						<VBox>
 
 							<List id="todoList"
 								items="{ path: '/todos', events: { change: '.onUpdateItemsLeftCount' } }"
@@ -55,6 +60,35 @@
 								</CustomListItem>
 							</List>
 
+							<Panel headerText="Account overview (not masked — records verbatim)" class="sapUiSmallMarginTop">
+								<content>
+									<VBox class="sapUiSmallMargin">
+										<Label text="Account holder"/>
+										<Text text="Erika Mustermann"/>
+										<Label text="Customer number" class="sapUiTinyMarginTop"/>
+										<Text text="C-102030"/>
+									</VBox>
+								</content>
+							</Panel>
+
+							<!-- One data-uxc annotation on the container masks every
+							     descendant (text, inputs, images) in the replay —
+							     no per-field tagging needed. -->
+							<Panel headerText="Payment details (container-masked via data-uxc)" class="sapUiSmallMarginTop">
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+								<content>
+									<VBox class="sapUiSmallMargin">
+										<Label text="Card number"/>
+										<Text text="4111 1111 1111 1111"/>
+										<Label text="Card holder" class="sapUiTinyMarginTop"/>
+										<Input value="ERIKA MUSTERMANN" width="20rem"/>
+									</VBox>
+								</content>
+							</Panel>
+
+						</VBox>
 						</f:content>
 					</f:DynamicPage>
 				</content>
