@@ -1,5 +1,12 @@
 # UXCam Web SDK × SAP UI5 Demo
 
+**Live demo (GitHub Pages):**
+<https://gabrieluxcam.github.io/uxcam-sap-ui5-demo/launchpad.html>
+(standalone To-Do app: [index.html](https://gabrieluxcam.github.io/uxcam-sap-ui5-demo/index.html)).
+Sessions recorded there have fully public asset URLs, so replays render anywhere with
+no localhost dependency. Redeploy after changes: `npm run build`, strip
+`dist/test-resources`, and push `dist/` to the `gh-pages` branch.
+
 A locally-run SAPUI5/Fiori app (based on SAP's official
 [openui5-sample-app](https://github.com/SAP/openui5-sample-app), Apache-2.0)
 instrumented with the **UXCam Web SDK** to demo session capture, replay, and
