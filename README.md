@@ -105,11 +105,12 @@ Masking any UI5 control, field or container:
   player build. UI5 must be served **same-origin** for this (as configured:
   `resources/sap-ui-core.js` via `ui5 serve` / the built `dist/`), because the
   browser blocks `cssRules` access on cross-origin sheets.
-- The SDK's **`recordStylesheets`** option (inlines CSS into the recording stream)
-  is wired behind `?uxcss=on`, but **off by default**: as of Jul 2026 the replay
-  players don't consume its CSS events yet ("Unknown change type" in the player
-  console) and the players' `/css-proxy` fallback 404s on tara.uxcam.com. Flip the
-  default once the player ships support.
+- The SDK's **`recordStylesheets`** option is **on by default** (`?uxcss=off`
+  disables): it inlines all same-origin CSS into the recording stream, and the
+  app.uxcam.com player consumes it (`[CSS INLINE]` in the player console). Tara's
+  player (tara.uxcam.com) doesn't yet — it drops those events as "Unknown change
+  type" and its `/css-proxy` endpoint 404s — which is exactly what the
+  `uxcam-css-inline.js` `<style>` fallback covers.
 - Images/SVGs/videos are always fetched from their original URLs at replay time —
   recording on the public GitHub Pages URL keeps those working everywhere; on
   localhost, only the tiny UI5 logo is affected.

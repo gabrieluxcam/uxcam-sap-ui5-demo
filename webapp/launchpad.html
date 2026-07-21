@@ -15,10 +15,9 @@
 			w.uxc = {
 				__t: q, __ak: 'gqvqcz7zrnez9bp',
 				__o: {
-					// Off by default: the current replay players don't consume the
-					// CSS-record events yet (styles come from uxcam-css-inline.js
-					// instead). Opt back in with ?uxcss=on for A/B testing.
-					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') === 'on',
+					// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
+					// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
+					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
 					occlusion: {
 						url: function (u) { return u; },
 						queryParams: ['token', 'sessionid']
