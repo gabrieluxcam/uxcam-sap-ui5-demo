@@ -59,6 +59,7 @@ per page/document, period.
 | **Forms & Controls → Live Stress tab** | A switch that drives 4 model mutations per second (counter, progress bar, slider, status, capped log list) plus an "Add 100 rows" burst | UI5's aggressive re-rendering under sustained mutation load — watch bandwidth in the WS frames |
 | **Orders** | List → detail navigation with element binding, per-order hash routes (`#/app/orders/order/4711`), a **container-masked Customer tab**, and a notes TextArea | SPA route changes appear on the replay timeline; masking composes with navigation |
 | **Embedded Page** | A same-origin iframe whose document has **no snippet**, containing an email input and a `data-uxc` block | The parent SDK captures same-origin iframes automatically, masking rules included |
+| **Shadow DOM** | A native web component (red dashed card) rendering into a shadow root, next to an identical light-DOM card (green) | The honesty slide: shadow DOM is NOT captured — the red card is an empty hole in the replay, the green twin replays fully. Relevant for UI5 *Web Components*; classic UI5 is light DOM and unaffected |
 
 Navigation is hash-based (`#/home`, `#/app/{id}`), so tile opens, browser
 back/forward, and in-app drill-downs all show up as URL changes in the replay.
@@ -88,20 +89,23 @@ Masking any UI5 control, field or container:
    - Resize the window somewhere along the way.
 3. Close the tab, wait a few minutes for the session to finalize, then replay it from the dashboard **on this machine with `npm start` still running** (see caveats).
 
-## Why replays are portable-ish
+## Why replays stay styled (even from localhost)
 
-- The snippet sets **`recordStylesheets: true`** (experimental SDK option): all CSS —
-  `<style>`, `<link rel="stylesheet">`, and constructable/adopted sheets — is captured
-  **into the recording itself**, so replay styling doesn't depend on re-fetching any
-  stylesheet, localhost or otherwise. Verify it's active: the browser console logs
-  `[UXCam] CSS recording enabled` at init.
-- Belt-and-braces on top of that: UI5 framework CSS loads from the **public CDN**
-  (`sdk.openui5.org`, pinned to `1.136.7`) and the app's own CSS is **inlined** into
-  `index.html`.
+- The snippet sets **`recordStylesheets: true`** (experimental SDK option): all CSS the
+  SDK can read is captured **into the recording itself**, so replay styling doesn't
+  depend on re-fetching any stylesheet — localhost included. Verify it's active: the
+  browser console logs `[UXCam] CSS recording enabled` at init.
+- **UI5 must be served same-origin for this to work** (`resources/sap-ui-core.js` via
+  `ui5 serve`, as configured). The SDK inlines a stylesheet by reading
+  `sheet.cssRules`, and the browser throws a SecurityError for cross-origin sheets —
+  so loading UI5 from a CDN silently downgrades those sheets to URL references again.
+  Verified: with same-origin UI5 the initial snapshot carries ~2.5 MB of inlined theme
+  CSS (~270 KB gzipped on the wire).
 - `recordStylesheets` covers **CSS only** — images/SVGs/videos are still fetched from
   their original URLs at replay time. The tiny UI5 logo is absolutized to
   `http://localhost:8080/...`, so it renders in replays only while the dev server runs
-  on the viewing machine.
+  on the viewing machine. For fully portable replays incl. images, host the app on a
+  public URL (tunnel or static hosting) instead of localhost.
 
 ## Caveats / gotchas
 

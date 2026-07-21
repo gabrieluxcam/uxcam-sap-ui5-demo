@@ -35,8 +35,11 @@
 		})(window);
 	</script>
 
+	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
+	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
+	     SecurityError. Same-origin CSS gets fully inlined into the recording. -->
 	<script id="sap-ui-bootstrap"
-		src="https://sdk.openui5.org/1.136.7/resources/sap-ui-core.js"
+		src="resources/sap-ui-core.js"
 		data-sap-ui-libs="sap.m,sap.f,sap.ui.layout"
 		data-sap-ui-xx-wait-for-theme="true"
 		data-sap-ui-theme="sap_horizon"
