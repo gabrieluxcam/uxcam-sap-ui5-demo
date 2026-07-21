@@ -90,9 +90,18 @@ Masking any UI5 control, field or container:
 
 ## Why replays are portable-ish
 
-- UI5 framework CSS loads from the **public CDN** (`sdk.openui5.org`, pinned to `1.136.7`) — replay styling works on any machine.
-- The app's own CSS is **inlined** into `index.html`, so it's captured into the snapshot itself.
-- Remaining local assets (the tiny UI5 logo) are absolutized to `http://localhost:8080/...` — replays fetch them only while the dev server runs on the viewing machine.
+- The snippet sets **`recordStylesheets: true`** (experimental SDK option): all CSS —
+  `<style>`, `<link rel="stylesheet">`, and constructable/adopted sheets — is captured
+  **into the recording itself**, so replay styling doesn't depend on re-fetching any
+  stylesheet, localhost or otherwise. Verify it's active: the browser console logs
+  `[UXCam] CSS recording enabled` at init.
+- Belt-and-braces on top of that: UI5 framework CSS loads from the **public CDN**
+  (`sdk.openui5.org`, pinned to `1.136.7`) and the app's own CSS is **inlined** into
+  `index.html`.
+- `recordStylesheets` covers **CSS only** — images/SVGs/videos are still fetched from
+  their original URLs at replay time. The tiny UI5 logo is absolutized to
+  `http://localhost:8080/...`, so it renders in replays only while the dev server runs
+  on the viewing machine.
 
 ## Caveats / gotchas
 
