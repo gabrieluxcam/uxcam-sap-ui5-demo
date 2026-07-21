@@ -1,0 +1,2 @@
+sap.ui.define(["exports","sap/f/thirdparty/Theme","sap/f/thirdparty/decline"],function(r,a,e){"use strict";var t="alert";var i="error";var n="information";r.alert=t;r.error=i;r.information=n});
+//# sourceMappingURL=information.js.map

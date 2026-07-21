@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Embedded (same-origin iframe)</title>
+	<!-- NO UXCam snippet in this document — the SDK in the parent page
+	     captures same-origin iframes automatically (recordIframes). -->
+	<style>
+		body { font-family: "72", Arial, sans-serif; margin: 2rem; color: #1d2d3e; }
+		label { display: block; margin-top: 1rem; font-size: 0.85rem; }
+		input { padding: 0.4rem; width: 16rem; }
+		button { margin-top: 1rem; padding: 0.5rem 1rem; }
+		.secret { margin-top: 1rem; padding: 0.75rem; background: #fff3b8; width: 18rem; }
+	</style>
+</head>
+<body>
+	<h2>Same-origin iframe</h2>
+	<p>This page contains <strong>no UXCam snippet</strong> — the SDK installed in the
+		parent launchpad captures it automatically, including its masking rules.</p>
+
+	<form onsubmit="return false">
+		<label>Email (auto-masked inside the iframe too)
+			<input type="email" value="frame.user@example.com">
+		</label>
+		<label>Free text (records verbatim)
+			<input type="text" value="typed inside an iframe">
+		</label>
+	</form>
+
+	<div class="secret" data-uxc="obfuscated">
+		Container-masked block inside the iframe: card 4111 1111 1111 1111
+	</div>
+
+	<button id="counterBtn">Clicked 0 times</button>
+	<script>
+		var count = 0;
+		document.getElementById("counterBtn").addEventListener("click", function () {
+			count++;
+			this.textContent = "Clicked " + count + " times";
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<mvc:View
+	controllerName="uxcam.demo.apps.orders.controller.Main"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:form="sap.ui.layout.form"
+	xmlns="sap.m"
+	displayBlock="true"
+	height="100%">
+
+	<NavContainer id="ordersNav" height="100%">
+		<pages>
+
+			<Page id="listPage" showHeader="false">
+				<content>
+					<Table items="{/orders}" class="sapUiResponsiveContentPadding">
+						<headerToolbar>
+							<Toolbar>
+								<Title text="Orders ({= ${/orders}.length })"/>
+							</Toolbar>
+						</headerToolbar>
+						<columns>
+							<Column><Text text="Order"/></Column>
+							<Column><Text text="Customer"/></Column>
+							<Column><Text text="Date"/></Column>
+							<Column><Text text="Status"/></Column>
+							<Column hAlign="End"><Text text="Amount"/></Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Navigation" press=".onOrderPress">
+								<cells>
+									<ObjectIdentifier title="{id}"/>
+									<Text text="{customer}"/>
+									<Text text="{date}"/>
+									<ObjectStatus text="{status}" state="{state}"/>
+									<ObjectNumber number="{amount}" unit="EUR"/>
+								</cells>
+							</ColumnListItem>
+						</items>
+					</Table>
+				</content>
+			</Page>
+
+			<Page id="detailPage" title="Order {id}" showNavButton="true" navButtonPress=".onBack">
+				<content>
+					<ObjectHeader title="{customer}" number="{amount}" numberUnit="EUR">
+						<attributes>
+							<ObjectAttribute title="Order" text="{id}"/>
+							<ObjectAttribute title="Placed" text="{date}"/>
+						</attributes>
+						<statuses>
+							<ObjectStatus text="{status}" state="{state}"/>
+						</statuses>
+					</ObjectHeader>
+
+					<IconTabBar class="sapUiResponsiveContentPadding">
+						<items>
+							<IconTabFilter text="Items" icon="sap-icon://product">
+								<List items="{items}">
+									<StandardListItem title="{name}" description="Qty: {qty}" info="{price} EUR"/>
+								</List>
+							</IconTabFilter>
+
+							<IconTabFilter text="Customer" icon="sap-icon://customer">
+								<!-- Whole tab content container-masked: contact data is
+								     unreadable in the replay while layout stays intact. -->
+								<VBox>
+									<customData>
+										<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+									</customData>
+									<form:SimpleForm layout="ResponsiveGridLayout" labelSpanL="3" labelSpanM="3">
+										<form:content>
+											<Label text="Contact email"/>
+											<Text text="{contactEmail}"/>
+											<Label text="Phone"/>
+											<Text text="{contactPhone}"/>
+											<Label text="Street"/>
+											<Text text="{street}"/>
+											<Label text="City"/>
+											<Text text="{city}"/>
+										</form:content>
+									</form:SimpleForm>
+								</VBox>
+							</IconTabFilter>
+
+							<IconTabFilter text="Notes" icon="sap-icon://notes">
+								<VBox class="sapUiSmallMargin">
+									<TextArea rows="4" width="100%" placeholder="Type a note — captured keystroke by keystroke"/>
+									<Button text="Save note" press=".onSaveNote" class="sapUiTinyMarginTop"/>
+								</VBox>
+							</IconTabFilter>
+						</items>
+					</IconTabBar>
+				</content>
+			</Page>
+
+		</pages>
+	</NavContainer>
+</mvc:View>

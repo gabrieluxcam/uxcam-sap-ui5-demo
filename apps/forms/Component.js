@@ -1,0 +1,2 @@
+sap.ui.define(["sap/ui/core/UIComponent"],e=>{"use strict";return e.extend("uxcam.demo.apps.forms.Component",{metadata:{manifest:"json",interfaces:["sap.ui.core.IAsyncContentCreation"]}})});
+//# sourceMappingURL=Component.js.map

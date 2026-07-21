@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>UXCam × SAP UI5 Launchpad</title>
+	<link rel="icon" href="data:,">
+
+	<!-- UXCam Web SDK — ONE install in the shell document covers every app
+	     opened from the launchpad (they all render into this same DOM).
+	     Replace YOUR_APP_KEY_HERE with the Web app key from the UXCam dashboard. -->
+	<script>
+		(function (w) {
+			var q = [];
+			w.uxc = {
+				__t: q, __ak: 'gqvqcz7zrnez9bp',
+				__o: {
+					// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
+					// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
+					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
+					occlusion: {
+						url: function (u) { return u; },
+						queryParams: ['token', 'sessionid']
+					}
+				},
+				event: function () { q.push(['event', arguments]); },
+				setUserIdentity: function () { q.push(['setUserIdentity', arguments]); },
+				setUserProperty: function () { q.push(['setUserProperty', arguments]); },
+				setUserProperties: function () { q.push(['setUserProperties', arguments]); },
+				abort: function () { q.push(['abort', arguments]); }
+			};
+			var s = document.createElement('script');
+			s.src = 'https://websdk-recording.uxcam.com/index.js';
+			s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
+			s.id = 'uxcam-web-sdk';
+			document.head.appendChild(s);
+		})(window);
+	</script>
+
+	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
+	     stay styled on every player build (see file header for details). -->
+	<script src="uxcam-css-inline.js" defer></script>
+
+	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
+	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
+	     SecurityError. Same-origin CSS gets fully inlined into the recording. -->
+	<script id="sap-ui-bootstrap"
+		src="resources/sap-ui-core.js"
+		data-sap-ui-libs="sap.m,sap.f,sap.ui.layout"
+		data-sap-ui-xx-wait-for-theme="true"
+		data-sap-ui-theme="sap_horizon"
+		data-sap-ui-resource-roots='{
+			"sap.ui.demo.todo": "./",
+			"uxcam.demo": "./"
+		}'
+		data-sap-ui-on-init="module:uxcam/demo/launchpad"
+		data-sap-ui-compat-version="edge"
+		data-sap-ui-async="true">
+	</script>
+</head>
+
+<body class="sapUiBody" id="content">
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+	"orders": [
+		{
+			"id": "4711",
+			"customer": "Acme GmbH",
+			"contactEmail": "buyer@acme.example",
+			"contactPhone": "+49 30 555 0101",
+			"street": "Prenzlauer Allee 42",
+			"city": "10405 Berlin",
+			"date": "2026-07-14",
+			"status": "Shipped",
+			"state": "Success",
+			"amount": "1,240.00",
+			"items": [
+				{ "name": "Notebook Basic 15", "qty": 2, "price": "499.00" },
+				{ "name": "Dock Station", "qty": 1, "price": "242.00" }
+			]
+		},
+		{
+			"id": "4712",
+			"customer": "Tokyo Traders",
+			"contactEmail": "orders@tokyotraders.example",
+			"contactPhone": "+81 3 5555 0202",
+			"street": "2-11-3 Meguro",
+			"city": "Tokyo 153-0063",
+			"date": "2026-07-16",
+			"status": "Processing",
+			"state": "Warning",
+			"amount": "860.50",
+			"items": [
+				{ "name": "Monitor 27\"", "qty": 2, "price": "330.25" },
+				{ "name": "HDMI Cable", "qty": 4, "price": "50.00" }
+			]
+		},
+		{
+			"id": "4713",
+			"customer": "Becker Berlin",
+			"contactEmail": "einkauf@becker.example",
+			"contactPhone": "+49 30 555 0303",
+			"street": "Kurfürstendamm 21",
+			"city": "10719 Berlin",
+			"date": "2026-07-18",
+			"status": "Blocked",
+			"state": "Error",
+			"amount": "3,105.90",
+			"items": [
+				{ "name": "Server Rack", "qty": 1, "price": "2,500.00" },
+				{ "name": "Rail Kit", "qty": 1, "price": "305.90" },
+				{ "name": "Cable Set", "qty": 3, "price": "100.00" }
+			]
+		},
+		{
+			"id": "4714",
+			"customer": "Panorama Studios",
+			"contactEmail": "it@panorama.example",
+			"contactPhone": "+1 415 555 0404",
+			"street": "1 Market Street",
+			"city": "San Francisco, CA 94105",
+			"date": "2026-07-20",
+			"status": "New",
+			"state": "None",
+			"amount": "420.00",
+			"items": [
+				{ "name": "Webcam 4K", "qty": 3, "price": "140.00" }
+			]
+		}
+	]
+}

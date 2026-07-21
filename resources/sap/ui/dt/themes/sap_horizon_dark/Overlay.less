@@ -1,0 +1,67 @@
+/* ================================== */
+/* CSS for control sap.ui.dt/Overlay  */
+/* Evening Horizon theme              */
+/* ================================== */
+
+.sapUiDtOverlay {
+	--_sap_ui_dt_Overlay_BorderRadius: var(--sapButton_BorderCornerRadius);
+	--_sap_ui_dt_Overlay_BoxShadow: var(--sapContent_Shadow2);
+	--_sap_ui_dt_Overlay_DropZoneBackgroundColor: ~'hsl(from var(--sapContent_ImagePlaceholderForegroundColor) h s l / .1)';
+	--_sap_ui_dt_Overlay_HoverBackgroundColor: ~'hsl(from var(--sapSelectedColor) h s l / .2)';
+	--_sap_ui_dt_Overlay_CuttedBackgroundColor: ~'hsl(from var(--sapContent_ImagePlaceholderBackground) h s calc(l - 10))';
+}
+
+.sapUiDtOverlayFocusable {
+
+	&:focus {
+
+		&::before {
+			border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+			outline: 0.0625rem dotted var(--_sap_ui_dt_Overlay_FocusBorderColor);
+			border: none;
+			outline-offset: -0.125rem;
+		}
+	}
+}
+
+.sapUiDtOverlaySelected {
+	box-shadow: none !important;
+
+	&::after {
+		border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+		transition: box-shadow 0.25s;
+		box-shadow: var(--_sap_ui_dt_Overlay_BoxShadow);
+	}
+}
+
+.sapUiDtOverlayTargetZone {
+
+	&::after {
+		border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+		transition: box-shadow .25s;
+		box-shadow: var(--_sap_ui_dt_Overlay_BoxShadow);
+	}
+}
+
+.sapUiDtOverlayCutted {
+
+	&::after {
+		border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+	}
+}
+
+.sapUiDtOverlayHighlighted:not(.sapUiDtOverlaySelected) {
+
+	&::after {
+		box-shadow: none;
+		border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+	}
+}
+
+.sapUiDtOverlayHover {
+
+	&::after {
+		border-radius: var(--_sap_ui_dt_Overlay_BorderRadius);
+		border: none;
+	}
+}

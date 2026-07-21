@@ -1,0 +1,45 @@
+/* ====================================== */
+/* CSS for control sap.ui.dt/ContextMenu  */
+/* Horizon High Contrast Black theme      */
+/* ====================================== */
+
+.sapUiDtContextMenu {
+	--_sap_ui_dt_ContextMenu_BorderRadius: var(--sapButton_BorderCornerRadius);
+	--_sap_ui_dt_ContextMenu_OpenSubMenuBackgroundColor: var(--sapSelectedColor);
+}
+
+.sapUiDtContextMenu.sapMMenu {
+
+	.sapMMenuList {
+
+		.sapMMenuItem {
+
+			.sapMMenuEndContent {
+
+				.sapMBtn {
+
+					&:focus-visible > .sapMFocusable,
+					&:focus > .sapMFocusable {
+						outline: none;
+					}
+				}
+			}
+
+			&.sapMMenuItemDisabled {
+				opacity: var(--_sap_ui_dt_ContextMenu_EnabledOpacity);
+			}
+
+			&:focus {
+				border-radius: var(--_sap_ui_dt_ContextMenu_BorderRadius);
+			}
+
+			&.sapMMenuItemSubMenuOpen {
+				border-radius: var(--_sap_ui_dt_ContextMenu_BorderRadius);
+
+				&:not(:hover) {
+					background-color: var(--_sap_ui_dt_ContextMenu_OpenSubMenuBackgroundColor);
+				}
+			}
+		}
+	}
+}

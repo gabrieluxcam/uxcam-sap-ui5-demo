@@ -1,0 +1,228 @@
+<mvc:View
+	controllerName="uxcam.demo.apps.forms.controller.Main"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:form="sap.ui.layout.form"
+	xmlns="sap.m"
+	displayBlock="true"
+	height="100%">
+
+	<Page showHeader="false">
+		<content>
+			<IconTabBar expandable="false" class="sapUiResponsiveContentPadding" stretchContentHeight="false">
+				<items>
+
+					<IconTabFilter text="Inputs" icon="sap-icon://edit">
+						<form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">
+							<form:content>
+								<Label text="Plain text (records verbatim)"/>
+								<Input value="Hello UI5"/>
+
+								<Label text="Email (auto-masked)"/>
+								<Input type="Email" value="stress.test@example.com"/>
+
+								<Label text="Phone (auto-masked)"/>
+								<Input type="Tel" value="+49 89 123456"/>
+
+								<Label text="Password (auto-masked)"/>
+								<Input type="Password" value="hunter2"/>
+
+								<Label text="Number"/>
+								<Input type="Number" value="42"/>
+
+								<Label text="Text area"/>
+								<TextArea rows="3" value="Multi-line content, captured as typed."/>
+
+								<Label text="Date picker"/>
+								<DatePicker value="2026-07-21" valueFormat="yyyy-MM-dd"/>
+
+								<Label text="Date range"/>
+								<DateRangeSelection/>
+
+								<Label text="Time picker"/>
+								<TimePicker value="09:30" valueFormat="HH:mm"/>
+
+								<Label text="Select"/>
+								<Select>
+									<items>
+										<core:Item key="s" text="Small"/>
+										<core:Item key="m" text="Medium"/>
+										<core:Item key="l" text="Large"/>
+									</items>
+								</Select>
+
+								<Label text="Combo box"/>
+								<ComboBox>
+									<items>
+										<core:Item key="de" text="Germany"/>
+										<core:Item key="us" text="United States"/>
+										<core:Item key="jp" text="Japan"/>
+									</items>
+								</ComboBox>
+
+								<Label text="Multi combo box"/>
+								<MultiComboBox>
+									<items>
+										<core:Item key="red" text="Red"/>
+										<core:Item key="green" text="Green"/>
+										<core:Item key="blue" text="Blue"/>
+									</items>
+								</MultiComboBox>
+
+								<Label text="Radio group"/>
+								<RadioButtonGroup columns="3" selectedIndex="0">
+									<buttons>
+										<RadioButton text="A"/>
+										<RadioButton text="B"/>
+										<RadioButton text="C"/>
+									</buttons>
+								</RadioButtonGroup>
+
+								<Label text="Checkboxes"/>
+								<HBox>
+									<CheckBox text="Terms" selected="true"/>
+									<CheckBox text="Newsletter"/>
+								</HBox>
+
+								<Label text="Switch"/>
+								<Switch state="true" customTextOn="on" customTextOff="off"/>
+
+								<Label text="Slider"/>
+								<Slider value="40" enableTickmarks="true"/>
+
+								<Label text="Range slider"/>
+								<RangeSlider value="20" value2="70"/>
+
+								<Label text="Step input"/>
+								<StepInput value="5" min="0" max="10"/>
+
+								<Label text="Rating"/>
+								<RatingIndicator value="3"/>
+
+								<Label text="Search"/>
+								<SearchField width="100%"/>
+							</form:content>
+						</form:SimpleForm>
+					</IconTabFilter>
+
+					<IconTabFilter text="Data" icon="sap-icon://table-view">
+						<Toolbar>
+							<Title text="Products"/>
+							<ToolbarSpacer/>
+							<Button text="Add 100 rows" icon="sap-icon://add" press=".onAddRows"/>
+						</Toolbar>
+						<Table items="{/products}">
+							<columns>
+								<Column><Text text="Product"/></Column>
+								<Column><Text text="Supplier"/></Column>
+								<Column><Text text="Status"/></Column>
+								<Column><Text text="Delivery"/></Column>
+								<Column hAlign="End"><Text text="Price"/></Column>
+							</columns>
+							<items>
+								<ColumnListItem>
+									<cells>
+										<ObjectIdentifier title="{name}" text="{id}"/>
+										<Text text="{supplier}"/>
+										<ObjectStatus text="{status}" state="{state}"/>
+										<ProgressIndicator percentValue="{progress}" displayValue="{progress}%" state="{state}"/>
+										<ObjectNumber number="{price}" unit="EUR"/>
+									</cells>
+								</ColumnListItem>
+							</items>
+						</Table>
+						<Title text="Growing list (scroll to load more)" class="sapUiMediumMarginTop sapUiSmallMarginBegin"/>
+						<List items="{/bigList}" growing="true" growingThreshold="25">
+							<StandardListItem title="{title}" description="{description}" icon="sap-icon://product" info="{info}"/>
+						</List>
+					</IconTabFilter>
+
+					<IconTabFilter text="Layout &amp; Media" icon="sap-icon://image-viewer">
+						<Breadcrumbs currentLocationText="Layout &amp; Media" class="sapUiSmallMarginBegin sapUiSmallMarginTop">
+							<links>
+								<Link text="Launchpad"/>
+								<Link text="Forms &amp; Controls"/>
+							</links>
+						</Breadcrumbs>
+						<ObjectHeader
+							title="Quarterly Review"
+							number="87.5"
+							numberUnit="%"
+							class="sapUiSmallMarginTop">
+							<attributes>
+								<ObjectAttribute title="Owner" text="Erika Mustermann"/>
+								<ObjectAttribute title="Region" text="EMEA"/>
+							</attributes>
+							<statuses>
+								<ObjectStatus text="On track" state="Success"/>
+								<ObjectStatus text="2 risks" state="Warning"/>
+							</statuses>
+						</ObjectHeader>
+						<Carousel class="sapUiSmallMarginTop" height="14rem">
+							<pages>
+								<VBox alignItems="Center" justifyContent="Center" height="100%">
+									<core:Icon src="sap-icon://camera" size="3rem" color="#0070f2"/>
+									<Title text="Slide one — icon content"/>
+									<Text text="Carousel pages are captured as DOM changes."/>
+								</VBox>
+								<VBox alignItems="Center" justifyContent="Center" height="100%">
+									<Image src="./img/logo_ui5.png" width="10rem"/>
+									<Text text="A locally-served image (replay caveat: fetched from localhost)."/>
+								</VBox>
+								<VBox alignItems="Center" justifyContent="Center" height="100%">
+									<core:Icon src="sap-icon://video" size="3rem" color="#aa0808"/>
+									<Title text="Slide three"/>
+								</VBox>
+							</pages>
+						</Carousel>
+						<MessageStrip text="Information strip" type="Information" showIcon="true" class="sapUiTinyMarginTop"/>
+						<MessageStrip text="Warning strip" type="Warning" showIcon="true" class="sapUiTinyMarginTop"/>
+						<MessageStrip text="Error strip" type="Error" showIcon="true" class="sapUiTinyMarginTop"/>
+						<MessageStrip text="Success strip" type="Success" showIcon="true" class="sapUiTinyMarginTop"/>
+						<Panel headerText="Expandable panel" expandable="true" expanded="false" class="sapUiSmallMarginTop">
+							<content>
+								<Text text="Content revealed on expand — another mutation for the recorder."/>
+							</content>
+						</Panel>
+						<HBox class="sapUiSmallMarginTop" alignItems="Center">
+							<Avatar initials="EM" class="sapUiTinyMarginEnd"/>
+							<Avatar src="sap-icon://person-placeholder" class="sapUiTinyMarginEnd"/>
+							<GenericTag text="FY26" status="Success" class="sapUiTinyMarginEnd"/>
+							<GenericTag text="Draft" status="Warning"/>
+						</HBox>
+					</IconTabFilter>
+
+					<IconTabFilter text="Popups" icon="sap-icon://popup-window">
+						<VBox class="sapUiSmallMargin">
+							<Text text="Everything below renders into sap-ui-static, outside the app's DOM subtree." class="sapUiSmallMarginBottom"/>
+							<Button text="Dialog (with auto-masked email)" press=".onOpenDialog" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="Popover" press=".onOpenPopover" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="MessageBox" press=".onMessageBox" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="MessageToast" press=".onToast" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="ActionSheet" press=".onActionSheet" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="BusyDialog (1.5 s)" press=".onBusy" width="20rem"/>
+						</VBox>
+					</IconTabFilter>
+
+					<IconTabFilter text="Live Stress" icon="sap-icon://performance">
+						<VBox class="sapUiSmallMargin">
+							<HBox alignItems="Center">
+								<Switch change=".onToggleLive" customTextOn="on" customTextOff="off"/>
+								<Label text="Live updates — 4 model mutations per second" class="sapUiTinyMarginBegin"/>
+							</HBox>
+							<Text text="Ticks: {/live/counter}" class="sapUiSmallMarginTop"/>
+							<ProgressIndicator percentValue="{/live/percent}" displayValue="{/live/percent}%" class="sapUiTinyMarginTop" width="24rem"/>
+							<Slider value="{/live/value}" width="24rem" class="sapUiTinyMarginTop"/>
+							<ObjectStatus text="{/live/status}" state="{/live/state}" class="sapUiTinyMarginTop"/>
+							<Title text="Mutation log (capped at 50 entries)" class="sapUiMediumMarginTop"/>
+							<List items="{/live/log}" width="24rem">
+								<StandardListItem title="{msg}"/>
+							</List>
+						</VBox>
+					</IconTabFilter>
+
+				</items>
+			</IconTabBar>
+		</content>
+	</Page>
+</mvc:View>
