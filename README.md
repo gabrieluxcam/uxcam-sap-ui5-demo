@@ -96,23 +96,23 @@ Masking any UI5 control, field or container:
    - Resize the window somewhere along the way.
 3. Close the tab, wait a few minutes for the session to finalize, then replay it from the dashboard **on this machine with `npm start` still running** (see caveats).
 
-## Why replays stay styled (even from localhost)
+## Why replays stay styled
 
-- The snippet sets **`recordStylesheets: true`** (experimental SDK option): all CSS the
-  SDK can read is captured **into the recording itself**, so replay styling doesn't
-  depend on re-fetching any stylesheet — localhost included. Verify it's active: the
-  browser console logs `[UXCam] CSS recording enabled` at init.
-- **UI5 must be served same-origin for this to work** (`resources/sap-ui-core.js` via
-  `ui5 serve`, as configured). The SDK inlines a stylesheet by reading
-  `sheet.cssRules`, and the browser throws a SecurityError for cross-origin sheets —
-  so loading UI5 from a CDN silently downgrades those sheets to URL references again.
-  Verified: with same-origin UI5 the initial snapshot carries ~2.5 MB of inlined theme
-  CSS (~270 KB gzipped on the wire).
-- `recordStylesheets` covers **CSS only** — images/SVGs/videos are still fetched from
-  their original URLs at replay time. The tiny UI5 logo is absolutized to
-  `http://localhost:8080/...`, so it renders in replays only while the dev server runs
-  on the viewing machine. For fully portable replays incl. images, host the app on a
-  public URL (tunnel or static hosting) instead of localhost.
+- **`uxcam-css-inline.js`** (loaded by both entry pages) copies every same-origin
+  stylesheet `<link>` into a literal `<style>` tag with `url()` values rebased.
+  Plain `<style>` text is captured as ordinary DOM by every SDK and replay-player
+  version — no proxy fetch, no special CSS events — so replays stay styled on any
+  player build. UI5 must be served **same-origin** for this (as configured:
+  `resources/sap-ui-core.js` via `ui5 serve` / the built `dist/`), because the
+  browser blocks `cssRules` access on cross-origin sheets.
+- The SDK's **`recordStylesheets`** option (inlines CSS into the recording stream)
+  is wired behind `?uxcss=on`, but **off by default**: as of Jul 2026 the replay
+  players don't consume its CSS events yet ("Unknown change type" in the player
+  console) and the players' `/css-proxy` fallback 404s on tara.uxcam.com. Flip the
+  default once the player ships support.
+- Images/SVGs/videos are always fetched from their original URLs at replay time —
+  recording on the public GitHub Pages URL keeps those working everywhere; on
+  localhost, only the tiny UI5 logo is affected.
 
 ## Caveats / gotchas
 

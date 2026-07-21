@@ -15,9 +15,10 @@
 			w.uxc = {
 				__t: q, __ak: 'gqvqcz7zrnez9bp',
 				__o: {
-					// A/B toggle for replay debugging: append ?uxcss=off to record
-					// via the classic path (backend re-fetches CSS from its URLs).
-					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
+					// Off by default: the current replay players don't consume the
+					// CSS-record events yet (styles come from uxcam-css-inline.js
+					// instead). Opt back in with ?uxcss=on for A/B testing.
+					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') === 'on',
 					occlusion: {
 						url: function (u) { return u; },
 						queryParams: ['token', 'sessionid']
@@ -36,6 +37,10 @@
 			document.head.appendChild(s);
 		})(window);
 	</script>
+
+	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
+	     stay styled on every player build (see file header for details). -->
+	<script src="uxcam-css-inline.js" defer></script>
 
 	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
 	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
