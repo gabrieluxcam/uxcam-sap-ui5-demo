@@ -34,12 +34,30 @@
 	     e.g. shadow-stress.html?appKey=abc123&shadow=on&css=on -->
 	<script>
 		(function (w) {
+			// A previous page requested a fresh session: clear the SDK's session keys
+			// NOW, before the (async) SDK loads and reads them. Clearing on the OLD page
+			// doesn't work — the SDK re-saves its session during unload.
+			if (sessionStorage.getItem('uxcFreshRequested') === '1') {
+				sessionStorage.removeItem('uxcFreshRequested');
+				Object.keys(sessionStorage)
+					.filter(function (k) { return k.indexOf('uxcam:') === 0; })
+					.forEach(function (k) { sessionStorage.removeItem(k); });
+			}
+
+			// Config: URL params override, otherwise last saved choice (localStorage),
+			// otherwise defaults. The resolved config is saved, so a toggle persists
+			// for all subsequent sessions until changed again.
 			var params = new URLSearchParams(w.location.search);
+			var saved = {};
+			try { saved = JSON.parse(localStorage.getItem('uxcTestConfig') || '{}'); } catch (e) { /* ignore */ }
 			var config = {
-				appKey: params.get('appKey') || 'gqvqcz7zrnez9bp',
-				recordShadowDom: params.get('shadow') !== 'off',   // default ON
-				recordStylesheets: params.get('css') === 'on'      // default OFF
+				appKey: params.get('appKey') || saved.appKey || 'gqvqcz7zrnez9bp',
+				recordShadowDom: params.has('shadow') ? params.get('shadow') !== 'off'
+					: (typeof saved.recordShadowDom === 'boolean' ? saved.recordShadowDom : true),
+				recordStylesheets: params.has('css') ? params.get('css') === 'on'
+					: (typeof saved.recordStylesheets === 'boolean' ? saved.recordStylesheets : false)
 			};
+			try { localStorage.setItem('uxcTestConfig', JSON.stringify(config)); } catch (e) { /* ignore */ }
 			w.__uxcTestConfig = config;   // read by the on-page banner below
 
 			var q = [];
@@ -95,29 +113,52 @@
 			var c = window.__uxcTestConfig || {};
 			var el = document.getElementById('uxcConfigBanner');
 			function pill(on) { return '<span class="' + (on ? 'on' : 'off') + '">' + (on ? 'ON' : 'OFF') + '</span>'; }
-			// swap one query param while keeping the rest, for the toggle links
-			function withParam(key, val) {
-				var p = new URLSearchParams(window.location.search);
-				p.set(key, val);
-				return window.location.pathname + '?' + p.toString();
+
+			// Every flip SAVES the new choice and STARTS A FRESH SESSION, so each
+			// recorded session has exactly one configuration. The clearing itself
+			// happens on the next load (see head snippet) — clearing here would be
+			// undone by the SDK's unload-time session save.
+			function freshReload(mutate) {
+				if (mutate) {
+					try {
+						var cfg = JSON.parse(localStorage.getItem('uxcTestConfig') || '{}');
+						mutate(cfg);
+						localStorage.setItem('uxcTestConfig', JSON.stringify(cfg));
+					} catch (e) { /* ignore */ }
+				}
+				sessionStorage.setItem('uxcFreshRequested', '1');
+				window.location.href = window.location.pathname;   // strip params; saved config governs
 			}
+
 			el.innerHTML =
 				'app key <code>' + c.appKey + '</code>' +
-				' · recordShadowDom ' + pill(c.recordShadowDom) +
-				' <a href="' + withParam('shadow', c.recordShadowDom ? 'off' : 'on') + '">[flip]</a>' +
-				' · recordStylesheets ' + pill(c.recordStylesheets) +
-				' <a href="' + withParam('css', c.recordStylesheets ? 'off' : 'on') + '">[flip]</a>' +
-				' · <a href="#" id="freshSession">[start fresh session]</a>';
-			// Reloads and flips within ~5 min CONTINUE the same session (sessionStorage).
-			// This clears the SDK's session keys so the reload starts a brand-new session —
-			// use it after every config change so each session has exactly one config.
+				' · recordShadowDom ' + pill(c.recordShadowDom) + ' <a href="#" id="flipShadow">[flip + new session]</a>' +
+				' · recordStylesheets ' + pill(c.recordStylesheets) + ' <a href="#" id="flipCss">[flip + new session]</a>' +
+				' · <a href="#" id="freshSession">[new session, same config]</a>' +
+				' · session <code id="liveSessId">…</code>';
+
+			document.getElementById('flipShadow').addEventListener('click', function (e) {
+				e.preventDefault();
+				freshReload(function (cfg) { cfg.recordShadowDom = !c.recordShadowDom; });
+			});
+			document.getElementById('flipCss').addEventListener('click', function (e) {
+				e.preventDefault();
+				freshReload(function (cfg) { cfg.recordStylesheets = !c.recordStylesheets; });
+			});
 			document.getElementById('freshSession').addEventListener('click', function (e) {
 				e.preventDefault();
-				Object.keys(sessionStorage)
-					.filter(function (k) { return k.indexOf('uxcam:') === 0; })
-					.forEach(function (k) { sessionStorage.removeItem(k); });
-				window.location.reload();
+				freshReload(null);
 			});
+
+			// Show the live session id (short form) so a new session is visibly new.
+			var tries = 0;
+			var timer = setInterval(function () {
+				var sid = sessionStorage.getItem('uxcam:0.1:session:key');
+				if (sid) {
+					document.getElementById('liveSessId').textContent = sid.slice(0, 8);
+					clearInterval(timer);
+				} else if (++tries > 40) { clearInterval(timer); }
+			}, 500);
 		})();
 	</script>
 
