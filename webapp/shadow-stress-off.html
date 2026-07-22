@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Shadow DOM capture — stress test</title>
+	<link rel="icon" href="data:,">
+
+	<!-- OPTIONAL pre-patch: guarantees closed shadow roots are capturable regardless of
+	     script load order (the SDK loads async and adopts this registry). Only needed by
+	     apps using CLOSED roots; open roots work without it. Same pattern as the
+	     documented Flutter getContext pre-patch. -->
+	<script>
+		(function () {
+			var original = Element.prototype.attachShadow;
+			if (typeof original !== 'function' || window.__uxcShadowRoots) { return; }
+			var registry = new WeakMap();
+			Element.prototype.attachShadow = function (init) {
+				var root = original.call(this, init);
+				registry.set(this, root);
+				return root;
+			};
+			window.__uxcShadowRoots = registry;
+			window.__uxcRestoreAttachShadow = function () { Element.prototype.attachShadow = original; };
+		})();
+	</script>
+
+	<!-- UXCam snippet loading the LOCALLY BUILT SDK (feat/shadow-dom-capture branch),
+	     with the experimental recordShadowDom flag on. -->
+	<script>
+		(function (w) {
+			var q = [];
+			w.uxc = {
+				__t: q, __ak: 'gqvqcz7zrnez9bp',
+				__o: {
+					recordShadowDom: false,
+					occlusion: {
+						url: function (u) { return u; },
+						queryParams: ['token']
+					}
+				},
+				event: function () { q.push(['event', arguments]); },
+				setUserIdentity: function () { q.push(['setUserIdentity', arguments]); },
+				setUserProperty: function () { q.push(['setUserProperty', arguments]); },
+				setUserProperties: function () { q.push(['setUserProperties', arguments]); },
+				abort: function () { q.push(['abort', arguments]); }
+			};
+			var s = document.createElement('script');
+			// cache-buster: the locally built entry keeps the same filename across rebuilds
+			s.src = './uxcam-sdk/index.js?v=' + Date.now();
+			s.async = true; s.defer = true;
+			s.id = 'uxcam-web-sdk';
+			document.head.appendChild(s);
+		})(window);
+	</script>
+
+	<style>
+		body { font-family: sans-serif; margin: 2rem; color: #1d2d3e; max-width: 72rem; }
+		section { border: 1px solid #ccd; border-radius: .5rem; padding: 1rem; margin-bottom: 1.5rem; }
+		h2 { margin-top: 0; font-size: 1.05rem; }
+		.grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+		.controls button { margin-right: .5rem; padding: .4rem .8rem; }
+		.twin { border: 2px solid #2b7d2b; border-radius: .5rem; padding: 1rem; width: 20rem; }
+	</style>
+</head>
+<body>
+	<h1>Shadow DOM capture — stress test</h1>
+	<p>Every red-dashed card renders inside a shadow root. With <code>recordShadowDom: true</code>
+		on the custom SDK build, all of it should appear in the replay; with the flag off (or the
+		production SDK) the cards are empty holes.</p>
+
+	<section id="controls" class="controls">
+		<h2>Stress controls</h2>
+		<button id="addTiles">Add 50 tiles</button>
+		<button id="removeTiles">Remove 25 tiles</button>
+		<button id="toggleTicker">Start/stop ticker (4 mutations/sec)</button>
+		<button id="reassignSlot">Reassign slotted content</button>
+		<span id="tileCount"></span>
+	</section>
+
+	<section>
+		<h2>A — Open shadow root: slots (default, named, fallback), :host and ::slotted styles</h2>
+		<ss-card id="cardA">
+			<span slot="title">Slotted title (named slot)</span>
+			<p>Slotted body paragraph (default slot).</p>
+		</ss-card>
+	</section>
+
+	<section>
+		<h2>B — Masking: data-uxc on the HOST must occlude shadow content</h2>
+		<ss-card data-uxc="obfuscated">
+			<span slot="title">Secret slotted title</span>
+			<p>Secret slotted body: IBAN DE89 3704 0044 0532 0130 00</p>
+		</ss-card>
+	</section>
+
+	<section>
+		<h2>C — Inputs inside shadow: email auto-masks, plain text records</h2>
+		<ss-form id="formC"></ss-form>
+	</section>
+
+	<section>
+		<h2>D — Closed shadow root (created after SDK init)</h2>
+		<ss-closed id="closedD"></ss-closed>
+	</section>
+
+	<section>
+		<h2>E — Nested shadow roots (shadow inside shadow)</h2>
+		<ss-nested id="nestedE"></ss-nested>
+	</section>
+
+	<section>
+		<h2>F — adoptedStyleSheets (constructable stylesheet, like UI5 Web Components)</h2>
+		<ss-adopted id="adoptedF"></ss-adopted>
+	</section>
+
+	<section>
+		<h2>G — Instance stress: identical components must share ONE scoped stylesheet</h2>
+		<div class="grid" id="tileGrid"></div>
+	</section>
+
+	<section>
+		<h2>H — Live shadow mutations (ticker)</h2>
+		<ss-ticker id="tickerH"></ss-ticker>
+	</section>
+
+	<section>
+		<h2>I — Light-DOM twin (control group: always captured)</h2>
+		<div class="twin">
+			<h4>Light card</h4>
+			<label>Email <input type="email" value="light.twin@example.com"></label>
+			<p>Reference text in plain light DOM.</p>
+		</div>
+	</section>
+
+	<script src="./shadow-stress.js" defer></script>
+</body>
+</html>

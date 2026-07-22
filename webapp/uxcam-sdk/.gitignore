@@ -1,0 +1,4 @@
+# Locally built SDK bundle (feat/shadow-dom-capture) — rebuild with:
+#   cd <sdk-repo>/shadow-dom && npm run build && cp -r dist/* <here>
+*.js
+*.svg
