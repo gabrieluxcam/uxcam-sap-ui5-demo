@@ -760,7 +760,7 @@ const y = "0.1", D = `uxcam:${y}:session:key`, _ = `uxcam:${y}:session:time`, P 
             this.staticRequestIdleCallback(() => {
               Promise.all([
                 import("./index.Bx2ehl_7.js"),
-                import("./DomCollector.BkoWeOFC.js")
+                import("./DomCollector.DfKSU0-Z.js")
               ]).then(([l, d]) => {
                 c([l, d]);
               });
