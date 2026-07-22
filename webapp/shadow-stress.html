@@ -25,15 +25,29 @@
 		})();
 	</script>
 
-	<!-- UXCam snippet loading the LOCALLY BUILT SDK (feat/shadow-dom-capture branch),
-	     with the experimental recordShadowDom flag on. -->
+	<!-- UXCam snippet loading the LOCALLY BUILT SDK (feat/shadow-dom-capture branch).
+	     All three settings are URL-configurable so anyone can test in their own
+	     account without editing this file:
+	       ?appKey=YOURKEY   use a different UXCam Web app key (default: demo key)
+	       ?shadow=off       turn recordShadowDom OFF   (default: on)
+	       ?css=on           turn recordStylesheets ON  (default: off)
+	     e.g. shadow-stress.html?appKey=abc123&shadow=on&css=on -->
 	<script>
 		(function (w) {
+			var params = new URLSearchParams(w.location.search);
+			var config = {
+				appKey: params.get('appKey') || 'gqvqcz7zrnez9bp',
+				recordShadowDom: params.get('shadow') !== 'off',   // default ON
+				recordStylesheets: params.get('css') === 'on'      // default OFF
+			};
+			w.__uxcTestConfig = config;   // read by the on-page banner below
+
 			var q = [];
 			w.uxc = {
-				__t: q, __ak: 'gqvqcz7zrnez9bp',
+				__t: q, __ak: config.appKey,
 				__o: {
-					recordShadowDom: true,
+					recordShadowDom: config.recordShadowDom,
+					recordStylesheets: config.recordStylesheets,
 					occlusion: {
 						url: function (u) { return u; },
 						queryParams: ['token']
@@ -61,6 +75,12 @@
 		.grid { display: flex; flex-wrap: wrap; gap: .5rem; }
 		.controls button { margin-right: .5rem; padding: .4rem .8rem; }
 		.twin { border: 2px solid #2b7d2b; border-radius: .5rem; padding: 1rem; width: 20rem; }
+		#uxcConfigBanner { background: #1d2d3e; color: #fff; border-radius: .5rem; padding: .6rem 1rem;
+			margin-bottom: 1.5rem; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+		#uxcConfigBanner code { background: rgba(255,255,255,.15); padding: .1rem .35rem; border-radius: .25rem; }
+		#uxcConfigBanner .on { color: #6fe08a; font-weight: bold; }
+		#uxcConfigBanner .off { color: #ff9d9d; font-weight: bold; }
+		#uxcConfigBanner a { color: #9cc7ff; }
 	</style>
 </head>
 <body>
@@ -68,6 +88,27 @@
 	<p>Every red-dashed card renders inside a shadow root. With <code>recordShadowDom: true</code>
 		on the custom SDK build, all of it should appear in the replay; with the flag off (or the
 		production SDK) the cards are empty holes.</p>
+
+	<div id="uxcConfigBanner">Loading UXCam config…</div>
+	<script>
+		(function () {
+			var c = window.__uxcTestConfig || {};
+			var el = document.getElementById('uxcConfigBanner');
+			function pill(on) { return '<span class="' + (on ? 'on' : 'off') + '">' + (on ? 'ON' : 'OFF') + '</span>'; }
+			// swap one query param while keeping the rest, for the toggle links
+			function withParam(key, val) {
+				var p = new URLSearchParams(window.location.search);
+				p.set(key, val);
+				return window.location.pathname + '?' + p.toString();
+			}
+			el.innerHTML =
+				'app key <code>' + c.appKey + '</code>' +
+				' · recordShadowDom ' + pill(c.recordShadowDom) +
+				' <a href="' + withParam('shadow', c.recordShadowDom ? 'off' : 'on') + '">[flip]</a>' +
+				' · recordStylesheets ' + pill(c.recordStylesheets) +
+				' <a href="' + withParam('css', c.recordStylesheets ? 'off' : 'on') + '">[flip]</a>';
+		})();
+	</script>
 
 	<section id="controls" class="controls">
 		<h2>Stress controls</h2>
