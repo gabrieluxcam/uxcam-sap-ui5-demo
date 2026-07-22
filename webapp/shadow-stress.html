@@ -106,7 +106,18 @@
 				' · recordShadowDom ' + pill(c.recordShadowDom) +
 				' <a href="' + withParam('shadow', c.recordShadowDom ? 'off' : 'on') + '">[flip]</a>' +
 				' · recordStylesheets ' + pill(c.recordStylesheets) +
-				' <a href="' + withParam('css', c.recordStylesheets ? 'off' : 'on') + '">[flip]</a>';
+				' <a href="' + withParam('css', c.recordStylesheets ? 'off' : 'on') + '">[flip]</a>' +
+				' · <a href="#" id="freshSession">[start fresh session]</a>';
+			// Reloads and flips within ~5 min CONTINUE the same session (sessionStorage).
+			// This clears the SDK's session keys so the reload starts a brand-new session —
+			// use it after every config change so each session has exactly one config.
+			document.getElementById('freshSession').addEventListener('click', function (e) {
+				e.preventDefault();
+				Object.keys(sessionStorage)
+					.filter(function (k) { return k.indexOf('uxcam:') === 0; })
+					.forEach(function (k) { sessionStorage.removeItem(k); });
+				window.location.reload();
+			});
 		})();
 	</script>
 
