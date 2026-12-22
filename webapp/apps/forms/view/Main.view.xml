@@ -16,7 +16,7 @@
 						<!-- class="uxc-show": this container is the readable area (occlusion.unmask: ['.uxc-show']).
 						     The other tabs of this page carry no mark. -->
 						<VBox class="sapUiSmallMargin uxc-show">
-							<Title text="Readable area: text without a mark is recorded readable"/>
+							<Title text="Readable area (class uxc-show)"/>
 							<Text text="Unmarked text VISIBLE-TEXT-1001"/>
 
 							<Title text="Single fields marked with CustomData" class="sapUiSmallMarginTop"/>
@@ -46,8 +46,8 @@
 							<Title text="Control with class uxc-mask" class="sapUiSmallMarginTop"/>
 							<Text text="Case number CLASS-SECRET-8008" class="uxc-mask"/>
 
-							<Title text="For comparison: unmarked fields" class="sapUiSmallMarginTop"/>
-							<Label text="Input, no mark"/>
+							<Title text="Input without a mark" class="sapUiSmallMarginTop"/>
+							<Label text="Input, no mark (the launchpad's mask list holds 'input')"/>
 							<Input value="PLAIN-INPUT-9009"/>
 
 							<Title text="From a fragment (CaseNotes.fragment.xml)" class="sapUiSmallMarginTop"/>

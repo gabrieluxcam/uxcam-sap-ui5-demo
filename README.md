@@ -44,8 +44,14 @@ The demo records to the UXCam web app whose key you give it.
    - Or open the page once with the key in the address:
      `http://localhost:8080/launchpad.html?appKey=YOUR_APP_KEY`. The key is saved and then
      removed from the address.
-3. The page reloads and loads the SDK. A small control at the bottom right shows
+3. The SDK is loaded: after **Save** the page reloads first; with the key in the address it
+   loads on that same page load. A small control at the bottom right shows
    "App key …1234 set", with the last four characters of your key.
+
+The name in the address may be written `appKey` or `appkey`. It is taken out of the address
+before the SDK is loaded, also when it stands after the `#` part
+(`launchpad.html#/app/forms?appKey=...`). A value that is not a valid key is not saved; a key
+saved earlier stays in use and the control says so.
 
 To use another key, press **Change**. To remove it, press **Clear**: the page reloads and the
 SDK is not loaded any more.
@@ -101,13 +107,16 @@ Do not type real personal data into the demo while it records.
 The names the Web SDK uses:
 
 - `occlusion.mask` and `occlusion.unmask`: two lists of CSS selectors in the SDK options.
-- `data-uxc="obfuscated"`: an attribute on an element. It masks that element and what is inside it.
+- `data-uxc="obfuscated"`: an attribute on an element. It marks that element and what is inside
+  it to be masked.
 
 `uxc-show` and `uxc-mask` are not SDK names. They are classes this demo chose; they work only
 because the options below list them. Any selector can be used instead.
 
-The nearest element at or above a node that carries a mark or matches a selector decides, so one
-mark on a container covers its children, and a mark further inside can decide differently.
+In the checks below, the nearest element at or above a text that carried a mark or matched a
+selector decided, so one mark on a container covered its children, and a mark further inside
+decided differently. This was checked for the controls listed under "How this was checked".
+For any other control, check it in your own app.
 
 ### Three ways to mark, by effort
 
@@ -115,7 +124,7 @@ The launchpad uses all three. Its options, in `webapp/launchpad.html`:
 
 ```js
 occlusion: {
-	mask: ['html', 'input', 'textarea', 'select', '.uxc-mask'],
+	mask: ['html', 'input', 'textarea', '.uxc-mask'],
 	unmask: ['.uxc-show', '[id$="--listPage"]']
 }
 ```
@@ -123,11 +132,21 @@ occlusion: {
 `html` in `mask` puts the whole page under the mask rule; `unmask` opens the areas that may be
 read. What was checked with this config is listed under "How this was checked".
 
+`input` and `textarea` are in `mask` for fields inside an opened area: without them the value
+of an unmarked UI5 `Input` there would be readable (it was, in the reverse direction below).
+With them it was masked. They match the HTML elements `<input>` and `<textarea>` only. A
+control that renders neither is not matched by these two entries.
+
+Inside an opened area, anything new is readable unless it is marked or matched by `mask`: a new
+column in the Orders list, or a new text inside `.uxc-show`. A selector opens every element it
+matches: `[id$="--listPage"]` opens any element in the launchpad whose id ends in `--listPage`,
+in any app.
+
 | | What you change | Effort | In this demo | Result in the check |
 |---|---|---|---|---|
 | **A. No XML change** | Only the SDK options: unmask areas by a selector the app already renders | One selector per area, no change to the app. Needs ids or classes that stay the same | Orders list page, opened by `[id$="--listPage"]`. The list page has no mark and nothing was added to its XML for this | The list page text was recorded readable. The order detail page of the same app was not |
-| **B. One mark per view, fragment or container** | A class, or `CustomData`, on the container in XML | One line per view or fragment | Forms, "Occlusion" tab: `class="uxc-show"` on the tab's `VBox`; `CustomData` on a `VBox` and on a `List`; a dialog fragment with `class="uxc-show"` | Text inside the readable container was readable. Everything inside a marked container was masked |
-| **C. One mark per field** | `CustomData`, or a class, on one control | One mark per field, or one per column on a table's cell template | Forms, "Occlusion" tab: a marked `Input` and `Text`; a table column marked once on its template | The marked field was masked; its unmarked neighbours stayed readable |
+| **B. One mark per view, fragment or container** | A class, or `CustomData`, on the container in XML | One line per view or fragment | Forms, "Occlusion" tab: `class="uxc-show"` on the tab's `VBox`; `CustomData` on a `VBox` and on a `List`; a dialog fragment with `class="uxc-show"` | Text inside the readable container was readable. The `Text`, `Input` and `ObjectStatus` inside the marked `VBox` and the rows of the marked `List` were masked |
+| **C. One mark per field** | `CustomData`, or a class, on one control | One mark per field, or one per column on a table's cell template | Forms, "Occlusion" tab: a marked `Input` and `Text`; a table column marked once on its template | The marked `Input` and `Text` were masked, and so was the marked column. Unmarked `Text` next to them and the other columns stayed readable; the unmarked `Input` was masked by `input` in the list |
 
 **Finding a selector for A.** Open the page, inspect the container in the browser's developer
 tools and read its `id`. A control that has an `id` in its XML view gets an id that ends in
@@ -135,7 +154,7 @@ tools and read its `id`. A control that has an `id` in its XML view gets an id t
 match the end: `[id$="--listPage"]`. Ids such as `__text5` or `__page0` are numbered by UI5 in the order controls are created and
 change when the app changes; do not use them.
 
-**The reverse direction.** To record everything and mask only what is marked, leave `html` out:
+**The reverse direction.** To mask only what is marked, leave `html` out:
 
 ```js
 occlusion: {
@@ -144,20 +163,24 @@ occlusion: {
 ```
 
 `data-uxc="obfuscated"` needs no entry in the options. Open the launchpad with
-`?occlusion=marks` to run it this way. Everything that carries no mark is then recorded
-readable. In the check that included the Orders detail page, the To-Do app, the text of the
-embedded page and the value of an unmarked text `Input`. A new view or field that nobody
-marked is readable in this direction, and masked in the other.
+`?occlusion=marks` to run it this way. What carries no mark is then not masked by this config.
+In the check, the Orders detail page, the To-Do app, the text of the embedded page and the
+value of an unmarked text `Input` were readable. The SDK still masks some input types on its
+own, whatever the config: the `type="email"` fields in the demo stayed masked. See UXCam's
+occlusion documentation for the list.
+
+The difference for something new that nobody marked: in this direction it is readable
+everywhere. With `html` in `mask` it is readable only if it lands inside an opened area.
 
 ### The marks in XML
 
 | What | XML | Rendered HTML | Result |
 |---|---|---|---|
-| Readable area (B) | `<VBox class="uxc-show">` | `<div class="sapMFlexBox ... uxc-show">` | Text inside is readable. The other tabs of the same page are not. |
-| A container (B) | `<VBox><customData><core:CustomData key="uxc" value="obfuscated" writeToDom="true"/></customData> ... </VBox>` | `<div data-uxc="obfuscated" class="sapMFlexBox sapMVBox ...">` | Child `Text`, `Input` and `ObjectStatus` are masked. |
-| One field (C) | `<Input>` with the same `customData` | `<div data-uxc="obfuscated" class="sapMInputBase ... sapMInput"><div><input ...></div></div>` | The attribute lands on the control's root `div`, not on the inner `<input>`. The value and what is typed are masked. |
-| One text (C) | `<Text>` with the same `customData` | `<span data-uxc="obfuscated" class="sapMText ...">` | Text is masked. |
-| A class (C) | `<Text class="uxc-mask">` | `<span class="sapMText ... uxc-mask">` | Text is masked. It needs `.uxc-mask` in `mask`. |
+| Readable area (B) | `<VBox class="uxc-show">` | `<div class="sapMFlexBox ... uxc-show">` | Unmarked `Text` inside was readable. The text of the "Inputs" tab of the same page, which is outside this `VBox`, was not. |
+| A container (B) | `<VBox><customData><core:CustomData key="uxc" value="obfuscated" writeToDom="true"/></customData> ... </VBox>` | `<div data-uxc="obfuscated" class="sapMFlexBox sapMVBox ...">` | Child `Text`, `Input` and `ObjectStatus` were masked. |
+| One field (C) | `<Input>` with the same `customData` | `<div data-uxc="obfuscated" class="sapMInputBase ... sapMInput"><div><input ...></div></div>` | The attribute lands on the control's root `div`, not on the inner `<input>`. The value was masked. |
+| One text (C) | `<Text>` with the same `customData` | `<span data-uxc="obfuscated" class="sapMText ...">` | The text was masked. |
+| A class (C) | `<Text class="uxc-mask">` | `<span class="sapMText ... uxc-mask">` | The text was masked. It needs `.uxc-mask` in `mask`. |
 
 `<customData>` needs `xmlns:core="sap.ui.core"` on the view or fragment, and `writeToDom="true"`.
 
@@ -206,8 +229,9 @@ the data the SDK uploaded. "Masked" means the readable text was absent from the 
 letters and digits arrived as `*`. "Readable" means the text was in the upload as written.
 
 Checked controls: `Text`, `Input`, `ObjectStatus`, `Table` with `ColumnListItem`, `List` with
-`StandardListItem`, `VBox` and `Dialog`. For any other control, check it in your own app. The standalone `index.html` has its own options and does not
-use this config.
+`StandardListItem`, `VBox` and `Dialog`. For any other control, check it in your own app.
+
+The standalone `index.html` has its own options and does not use this config.
 
 ## Other files
 

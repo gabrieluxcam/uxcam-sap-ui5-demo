@@ -39,17 +39,42 @@
 		try { w.localStorage.removeItem(STORAGE_KEY); } catch { /* nothing to clear */ }
 	}
 
-	// 1. URL parameter: save it and take it out of the address, so the key is
-	//    neither bookmarked by accident nor part of the recorded page URL.
+	// 1. URL parameter: save it and take it out of the address before the SDK is
+	//    loaded, so the key is not bookmarked by accident and not in the page address
+	//    the SDK sees. The name is matched in any letter case ("appKey", "appkey"), in
+	//    the query string and in a query placed after the hash ("#/app/forms?appKey=...").
 	let urlKeyRejected = false;
+
+	// Removes every appKey parameter from a query string; returns the values found.
+	function takeParam(query, found) {
+		const params = new URLSearchParams(query);
+		const names = [];
+		params.forEach(function (value, name) {
+			if (name.toLowerCase() === PARAM.toLowerCase()) {
+				found.push(value);
+				if (names.indexOf(name) < 0) { names.push(name); }
+			}
+		});
+		names.forEach(function (name) { params.delete(name); });
+		return names.length ? params.toString() : null;
+	}
 
 	function takeFromUrl() {
 		const url = new URL(w.location.href);
-		if (!url.searchParams.has(PARAM)) { return ""; }
-		const key = clean(url.searchParams.get(PARAM));
+		const found = [];
+		let search = url.search;
+		let hash = url.hash;
+		const newSearch = takeParam(search.slice(1), found);
+		if (newSearch !== null) { search = newSearch ? "?" + newSearch : ""; }
+		const mark = hash.indexOf("?");
+		if (mark >= 0) {
+			const newHashQuery = takeParam(hash.slice(mark + 1), found);
+			if (newHashQuery !== null) { hash = hash.slice(0, mark) + (newHashQuery ? "?" + newHashQuery : ""); }
+		}
+		if (!found.length) { return ""; }
+		w.history.replaceState(w.history.state, "", url.pathname + search + hash);
+		const key = clean(found[0]);
 		urlKeyRejected = !key;
-		url.searchParams.delete(PARAM);
-		w.history.replaceState(w.history.state, "", url.pathname + url.search + url.hash);
 		if (key) { save(key); }
 		return key;
 	}
@@ -146,7 +171,7 @@
 		bar.appendChild(form);
 	}
 
-	function buildStatus(bar, key) {
+	function buildStatus(bar, key, message) {
 		bar.textContent = "";
 		bar.style.cssText = "position:fixed;right:.5rem;bottom:.5rem;z-index:2147483000;"
 			+ "display:flex;align-items:center;gap:.4rem;padding:.2rem .6rem;"
@@ -171,15 +196,23 @@
 		bar.appendChild(change);
 		bar.appendChild(d.createTextNode("\u00b7"));
 		bar.appendChild(clearButton);
+		if (message) {
+			const note = el("span", "color:#aa0808;", message);
+			note.id = "uxcam-key-note";
+			bar.appendChild(note);
+		}
 	}
 
 	function showBar(key) {
 		const bar = el("div");
 		bar.id = "uxcam-key-bar";
-		// Masked in recordings: the key and its last characters are never sent readable.
+		// The bar carries the SDK's mask mark, so the text in it is sent masked.
 		bar.setAttribute("data-uxc", "obfuscated");
-		if (urlKeyRejected) {
-			buildForm(bar, key, "The appKey in the address is not a valid key (letters, digits, hyphens and underscores only). It was not saved.");
+		const invalid = "The appKey in the address is not a valid key (letters, digits, hyphens and underscores only).";
+		if (urlKeyRejected && key) {
+			buildStatus(bar, key, invalid + " It was ignored; the saved key \u2026" + key.slice(-4) + " is still in use.");
+		} else if (urlKeyRejected) {
+			buildForm(bar, "", invalid + " It was not saved.");
 		} else if (key) {
 			buildStatus(bar, key);
 		} else {

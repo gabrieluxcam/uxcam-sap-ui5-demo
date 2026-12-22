@@ -13,21 +13,25 @@
 	<script>
 		(function () {
 			var params = new URLSearchParams(window.location.search);
-			// Default: everything is masked; only the areas listed in unmask are readable.
+			// Default: 'html' puts the whole page under the mask rule; unmask opens areas.
 			//   .uxc-show            a class the XML views put on a container (see Forms)
-			//   [id$="--listPage"]   an id the Orders app already renders; its XML is unchanged
-			// input, textarea and select are listed too, for fields inside a readable area.
+			//   [id$="--listPage"]   an id the Orders list page already renders. It matches
+			//                        every element in the launchpad whose id ends this way.
+			// 'input' and 'textarea' match those HTML elements inside an opened area. A control
+			// that renders neither element is not matched by them. See the README for what
+			// was checked.
 			var occlusion = {
-				mask: ['html', 'input', 'textarea', 'select', '.uxc-mask'],
+				mask: ['html', 'input', 'textarea', '.uxc-mask'],
 				unmask: ['.uxc-show', '[id$="--listPage"]']
 			};
-			// ?occlusion=marks is the reverse direction: everything is recorded readable,
-			// except what carries data-uxc="obfuscated" or the class uxc-mask.
+			// ?occlusion=marks is the reverse direction: no 'html' in the mask list, so only
+			// what carries data-uxc="obfuscated" or the class uxc-mask is masked by this
+			// config. The SDK's own default masking of some input types still applies.
 			if (params.get('occlusion') === 'marks') {
 				occlusion = { mask: ['.uxc-mask'] };
 			}
 			occlusion.url = function (u) { return u; };
-			occlusion.queryParams = ['token', 'sessionid', 'appKey'];
+			occlusion.queryParams = ['token', 'sessionid', 'appKey', 'appkey'];
 
 			window.uxcDemoOptions = {
 				// SDK option recordStylesheets; ?uxcss=off turns it off.
