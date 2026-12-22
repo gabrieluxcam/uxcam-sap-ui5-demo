@@ -7,15 +7,16 @@
 	displayBlock="true"
 	height="100%">
 
-	<!-- (a) class="uxc-show": this page is the visible area (occlusion.unmask: ['.uxc-show']) -->
-	<Page showHeader="false" class="uxc-show">
+	<Page showHeader="false">
 		<content>
 			<IconTabBar expandable="false" class="sapUiResponsiveContentPadding" stretchContentHeight="false">
 				<items>
 
 					<IconTabFilter text="Occlusion" icon="sap-icon://hide">
-						<VBox class="sapUiSmallMargin">
-							<Title text="Visible area: this text is readable in the replay"/>
+						<!-- class="uxc-show": this container is the readable area (occlusion.unmask: ['.uxc-show']).
+						     The other tabs of this page carry no mark. -->
+						<VBox class="sapUiSmallMargin uxc-show">
+							<Title text="Readable area: text without a mark is recorded readable"/>
 							<Text text="Unmarked text VISIBLE-TEXT-1001"/>
 
 							<Title text="Single fields marked with CustomData" class="sapUiSmallMarginTop"/>
@@ -48,6 +49,44 @@
 							<Title text="For comparison: unmarked fields" class="sapUiSmallMarginTop"/>
 							<Label text="Unmarked Input (masked by 'input' in the mask list)"/>
 							<Input value="PLAIN-INPUT-9009"/>
+
+							<Title text="From a fragment (CaseNotes.fragment.xml)" class="sapUiSmallMarginTop"/>
+							<core:Fragment fragmentName="uxcam.demo.apps.forms.fragment.CaseNotes" type="XML"/>
+
+							<Title text="Data bound at runtime (arrives 1.5 seconds after the page)" class="sapUiSmallMarginTop"/>
+							<Text text="Officer, no mark: {/caseSummary/officer}"/>
+							<Text text="Applicant, marked: {/caseSummary/applicant}">
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+							</Text>
+							<Button text="Load the data again" press=".onLoadCases" class="sapUiTinyMarginTop"/>
+
+							<!-- One mark on the cell template masks that column in every row. -->
+							<Table items="{/cases}" noDataText="Loading cases..." class="sapUiTinyMarginTop">
+								<columns>
+									<Column><Text text="Case (no mark)"/></Column>
+									<Column><Text text="Applicant (template marked once)"/></Column>
+									<Column><Text text="Status (no mark)"/></Column>
+								</columns>
+								<items>
+									<ColumnListItem>
+										<cells>
+											<Text text="{id}"/>
+											<Text text="{applicant}" class="uxc-mask"/>
+											<Text text="{status}"/>
+										</cells>
+									</ColumnListItem>
+								</items>
+							</Table>
+
+							<!-- One mark on the list masks every row, whenever the rows arrive. -->
+							<List items="{/hearings}" headerText="Hearings (list marked once)" noDataText="Loading hearings..." class="sapUiTinyMarginTop">
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+								<StandardListItem title="{title}" description="{room}"/>
+							</List>
 						</VBox>
 					</IconTabFilter>
 
@@ -57,13 +96,13 @@
 								<Label text="Plain text (no mark)"/>
 								<Input value="Hello UI5"/>
 
-								<Label text="Email (auto-masked)"/>
+								<Label text="Email (type Email)"/>
 								<Input type="Email" value="stress.test@example.com"/>
 
-								<Label text="Phone (auto-masked)"/>
+								<Label text="Phone (type Tel)"/>
 								<Input type="Tel" value="+49 89 123456"/>
 
-								<Label text="Password (auto-masked)"/>
+								<Label text="Password (type Password)"/>
 								<Input type="Password" value="hunter2"/>
 
 								<Label text="Number"/>
@@ -202,11 +241,11 @@
 								<VBox alignItems="Center" justifyContent="Center" height="100%">
 									<core:Icon src="sap-icon://camera" size="3rem" color="#0070f2"/>
 									<Title text="Slide one — icon content"/>
-									<Text text="Carousel pages are captured as DOM changes."/>
+									<Text text="Text on slide one."/>
 								</VBox>
 								<VBox alignItems="Center" justifyContent="Center" height="100%">
 									<Image src="./img/logo_ui5.png" width="10rem"/>
-									<Text text="A locally-served image (replay caveat: fetched from localhost)."/>
+									<Text text="An image served by this app."/>
 								</VBox>
 								<VBox alignItems="Center" justifyContent="Center" height="100%">
 									<core:Icon src="sap-icon://video" size="3rem" color="#aa0808"/>
@@ -220,7 +259,7 @@
 						<MessageStrip text="Success strip" type="Success" showIcon="true" class="sapUiTinyMarginTop"/>
 						<Panel headerText="Expandable panel" expandable="true" expanded="false" class="sapUiSmallMarginTop">
 							<content>
-								<Text text="Content revealed on expand — another mutation for the recorder."/>
+								<Text text="Content revealed on expand."/>
 							</content>
 						</Panel>
 						<HBox class="sapUiSmallMarginTop" alignItems="Center">
@@ -234,7 +273,7 @@
 					<IconTabFilter text="Popups" icon="sap-icon://popup-window">
 						<VBox class="sapUiSmallMargin">
 							<Text text="Everything below renders into sap-ui-static, outside the app's DOM subtree." class="sapUiSmallMarginBottom"/>
-							<Button text="Dialog (with auto-masked email)" press=".onOpenDialog" class="sapUiTinyMarginBottom" width="20rem"/>
+							<Button text="Dialog" press=".onOpenDialog" class="sapUiTinyMarginBottom" width="20rem"/>
 							<Button text="Popover" press=".onOpenPopover" class="sapUiTinyMarginBottom" width="20rem"/>
 							<Button text="MessageBox" press=".onMessageBox" class="sapUiTinyMarginBottom" width="20rem"/>
 							<Button text="MessageToast" press=".onToast" class="sapUiTinyMarginBottom" width="20rem"/>

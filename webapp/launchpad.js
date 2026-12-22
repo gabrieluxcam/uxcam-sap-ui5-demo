@@ -11,11 +11,11 @@ sap.ui.define([
 	"use strict";
 
 	const APPS = [
-		{ id: "todo", title: "To-Do List", subheader: "Masking showcase", icon: "sap-icon://activity-2", component: "sap.ui.demo.todo" },
-		{ id: "forms", title: "Forms & Controls", subheader: "Capture stress test", icon: "sap-icon://form", component: "uxcam.demo.apps.forms" },
+		{ id: "todo", title: "To-Do List", subheader: "Sample app", icon: "sap-icon://activity-2", component: "sap.ui.demo.todo" },
+		{ id: "forms", title: "Forms & Controls", subheader: "Occlusion example and controls", icon: "sap-icon://form", component: "uxcam.demo.apps.forms" },
 		{ id: "orders", title: "Orders", subheader: "Multi-page navigation", icon: "sap-icon://sales-order", component: "uxcam.demo.apps.orders" },
 		{ id: "embedded", title: "Embedded Page", subheader: "Same-origin iframe", icon: "sap-icon://popup-window" },
-		{ id: "shadow", title: "Shadow DOM", subheader: "Known capture gap", icon: "sap-icon://hide" }
+		{ id: "shadow", title: "Shadow DOM", subheader: "Web component card", icon: "sap-icon://hide" }
 	];
 
 	const CARD_MARKUP = '<h4 style="margin:0 0 .5rem">Customer card</h4>'
@@ -23,9 +23,9 @@ sap.ui.define([
 		+ '<input type="email" value="card.user@example.com" style="display:block;width:16rem;padding:.3rem"></label>'
 		+ '<p style="background:#ffe9a9;padding:.5rem;width:18rem">Reference: 4711-SECRET-0815</p>';
 
-	// A native web component rendering into a shadow root — same technology as UI5 Web
-	// Components (<ui5-input> etc.). The SDK does not capture shadow DOM, so in the
-	// replay this card is an empty hole while the light-DOM twin below replays fully.
+	// A native web component rendering into a shadow root, the technique UI5 Web Components
+	// (<ui5-input> etc.) use. The SDK records shadow DOM content only with the option
+	// recordShadowDom, which launchpad.html turns on with ?shadow=on.
 	function defineShadowCard() {
 		if (customElements.get("uxcam-shadow-card")) { return; }
 		customElements.define("uxcam-shadow-card", class extends HTMLElement {
@@ -41,13 +41,13 @@ sap.ui.define([
 		defineShadowCard();
 		return new HTML({
 			content: '<div style="padding:1.5rem;max-width:46rem;font-family:sans-serif">'
-				+ '<h3>Shadow DOM — known capture gap</h3>'
+				+ '<h3>Shadow DOM</h3>'
 				+ '<p>The red card renders inside a <b>shadow root</b> (the technology behind UI5 Web Components such as <code>&lt;ui5-input&gt;</code>). '
-				+ 'The SDK does not capture shadow DOM: in the replay this card is an <b>empty hole</b>.</p>'
+				+ 'The SDK records the content of a shadow root only when the option <code>recordShadowDom</code> is on. '
+				+ 'It is off by default; open <code>launchpad.html?shadow=on#/app/shadow</code> to turn it on.</p>'
 				+ '<uxcam-shadow-card></uxcam-shadow-card>'
-				+ '<h3 style="margin-top:1.5rem">Same card in light DOM — captured normally</h3>'
+				+ '<h3 style="margin-top:1.5rem">The same card in normal DOM</h3>'
 				+ '<div style="border:2px solid #2b7d2b;border-radius:.5rem;padding:1rem">' + CARD_MARKUP + "</div>"
-				+ '<p style="color:#556">Classic UI5 libraries (sap.m, sap.f, ...) render light DOM only — this gap concerns UI5 <i>Web Components</i> apps.</p>'
 				+ "</div>"
 		});
 	}

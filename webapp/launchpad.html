@@ -11,29 +11,39 @@
 	     visitor has given an app key (?appKey=... or the bar at the top). The key is kept in
 	     the browser's localStorage; none is stored in this file. -->
 	<script>
-		window.uxcDemoOptions = {
-			// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
-			// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
-			recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
-			occlusion: {
-				// Everything is masked by default; only elements inside .uxc-show are readable.
-				// Form fields are listed too: .uxc-show would otherwise make their values readable.
-				mask: ['html', 'input', 'textarea', 'select', '.sapMSlt', '.uxc-mask'],
-				unmask: ['.uxc-show'],
-				url: function (u) { return u; },
-				queryParams: ['token', 'sessionid', 'appKey']
+		(function () {
+			var params = new URLSearchParams(window.location.search);
+			// Default: everything is masked; only the areas listed in unmask are readable.
+			//   .uxc-show            a class the XML views put on a container (see Forms)
+			//   [id$="--listPage"]   an id the Orders app already renders; its XML is unchanged
+			// input, textarea and select are listed too, so that field values stay masked inside a readable area.
+			var occlusion = {
+				mask: ['html', 'input', 'textarea', 'select', '.uxc-mask'],
+				unmask: ['.uxc-show', '[id$="--listPage"]']
+			};
+			// ?occlusion=marks is the reverse direction: everything is recorded readable,
+			// except what carries data-uxc="obfuscated" or the class uxc-mask.
+			if (params.get('occlusion') === 'marks') {
+				occlusion = { mask: ['.uxc-mask'] };
 			}
-		};
+			occlusion.url = function (u) { return u; };
+			occlusion.queryParams = ['token', 'sessionid', 'appKey'];
+
+			window.uxcDemoOptions = {
+				// SDK option recordStylesheets; ?uxcss=off turns it off.
+				recordStylesheets: params.get('uxcss') !== 'off',
+				// SDK option recordShadowDom, off by default; ?shadow=on turns it on.
+				recordShadowDom: params.get('shadow') === 'on',
+				occlusion: occlusion
+			};
+		})();
 	</script>
 	<script src="uxcam-key.js"></script>
 
-	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
-	     stay styled on every player build (see file header for details). -->
+	<!-- Copies same-origin stylesheet links into literal <style> tags. -->
 	<script src="uxcam-css-inline.js" defer></script>
 
-	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
-	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
-	     SecurityError. Same-origin CSS gets fully inlined into the recording. -->
+	<!-- UI5 is served from the same origin as this page (ui5 serve / ui5 build). -->
 	<script id="sap-ui-bootstrap"
 		src="resources/sap-ui-core.js"
 		data-sap-ui-libs="sap.m,sap.f,sap.ui.layout"

@@ -24,7 +24,7 @@
 	// App keys are letters, digits and hyphens (EU keys contain "-eu-").
 	function clean(value) {
 		const key = String(value || "").trim();
-		return /^[A-Za-z0-9_-]{4,100}$/.test(key) ? key : "";
+		return /^[A-Za-z0-9-]{4,100}$/.test(key) ? key : "";
 	}
 
 	function readSaved() {
@@ -41,10 +41,13 @@
 
 	// 1. URL parameter: save it and take it out of the address, so the key is
 	//    neither bookmarked by accident nor part of the recorded page URL.
+	let urlKeyRejected = false;
+
 	function takeFromUrl() {
 		const url = new URL(w.location.href);
 		if (!url.searchParams.has(PARAM)) { return ""; }
 		const key = clean(url.searchParams.get(PARAM));
+		urlKeyRejected = !key;
 		url.searchParams.delete(PARAM);
 		w.history.replaceState(w.history.state, "", url.pathname + url.search + url.hash);
 		if (key) { save(key); }
@@ -83,7 +86,7 @@
 	const LINK = "font:inherit;padding:0;border:0;background:none;color:#0064d9;cursor:pointer;"
 		+ "text-decoration:underline;";
 
-	function buildForm(bar, currentKey) {
+	function buildForm(bar, currentKey, message) {
 		bar.textContent = "";
 		bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483000;box-sizing:border-box;"
 			+ "min-height:2.75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.4rem .8rem;"
@@ -108,8 +111,12 @@
 		saveButton.id = "uxcam-key-save";
 		const note = el("span", "color:#556b82;", currentKey
 			? "Replaces the key saved in this browser."
-			: "Nothing is recorded until you save a key. The key stays in this browser only.");
+			: "The UXCam SDK is not loaded until you save a key. The key stays in this browser only.");
 		note.id = "uxcam-key-note";
+		if (message) {
+			note.textContent = message;
+			note.style.color = "#aa0808";
+		}
 		form.appendChild(label);
 		form.appendChild(input);
 		form.appendChild(saveButton);
@@ -129,7 +136,7 @@
 				return;
 			}
 			if (!save(key)) {
-				note.textContent = "This browser blocks local storage; use the ?appKey= link form instead.";
+				note.textContent = "This browser blocks local storage. Open the page with ?appKey=YOUR_KEY instead; that works for one page load.";
 				note.style.color = "#aa0808";
 				return;
 			}
@@ -145,7 +152,7 @@
 			+ "display:flex;align-items:center;gap:.4rem;padding:.2rem .6rem;"
 			+ "font:12px/1.3 Arial,Helvetica,sans-serif;color:#556b82;background:rgba(255,255,255,.92);"
 			+ "border:1px solid #d5dadd;border-radius:1rem;";
-		const text = el("span", "", "Recording to app \u2026" + key.slice(-4));
+		const text = el("span", "", "App key \u2026" + key.slice(-4) + " set");
 		text.id = "uxcam-key-status";
 		text.title = "The key is saved in this browser only.";
 		const change = el("button", LINK, "Change");
@@ -171,7 +178,13 @@
 		bar.id = "uxcam-key-bar";
 		// Masked in recordings: the key and its last characters are never sent readable.
 		bar.setAttribute("data-uxc", "obfuscated");
-		if (key) { buildStatus(bar, key); } else { buildForm(bar, ""); }
+		if (urlKeyRejected) {
+			buildForm(bar, key, "The appKey in the address is not a valid key (letters, digits and hyphens only). It was not saved.");
+		} else if (key) {
+			buildStatus(bar, key);
+		} else {
+			buildForm(bar, "");
+		}
 		d.body.appendChild(bar);
 	}
 

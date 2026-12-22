@@ -1,0 +1,27 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+
+	<!-- Included in Main.view.xml with <core:Fragment>. The marks are the same as in a view. -->
+	<VBox>
+		<Text text="Fragment text, no mark FRAG-VISIBLE-1101"/>
+
+		<Text text="Fragment text, marked FRAG-SECRET-1202">
+			<customData>
+				<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+			</customData>
+		</Text>
+
+		<VBox>
+			<customData>
+				<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+			</customData>
+			<Text text="Fragment container child FRAG-BOX-1303"/>
+			<Input value="FRAG-INPUT-1404"/>
+		</VBox>
+
+		<Text text="Fragment text with class FRAG-CLASS-1505" class="uxc-mask"/>
+
+		<Button text="Open the dialog fragment" press=".onOpenCaseDialog" class="sapUiTinyMarginTop"/>
+	</VBox>
+</core:FragmentDefinition>

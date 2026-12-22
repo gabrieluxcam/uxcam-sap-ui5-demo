@@ -11,8 +11,7 @@
 	     in the browser's localStorage; none is stored in this file. -->
 	<script>
 		window.uxcDemoOptions = {
-			// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
-			// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
+			// SDK option recordStylesheets; ?uxcss=off turns it off.
 			recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
 			occlusion: {
 				url: function (u) { return u; },
@@ -22,13 +21,10 @@
 	</script>
 	<script src="uxcam-key.js"></script>
 
-	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
-	     stay styled on every player build (see file header for details). -->
+	<!-- Copies same-origin stylesheet links into literal <style> tags. -->
 	<script src="uxcam-css-inline.js" defer></script>
 
-	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
-	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
-	     SecurityError. Same-origin CSS gets fully inlined into the recording. -->
+	<!-- UI5 is served from the same origin as this page (ui5 serve / ui5 build). -->
 	<script id="sap-ui-bootstrap"
 		src="resources/sap-ui-core.js"
 		data-sap-ui-libs="sap.m"
@@ -42,8 +38,7 @@
 		data-sap-ui-async="true">
 	</script>
 
-	<!-- App CSS inlined so it is captured into the session snapshot itself
-	     and replays without any dependency on localhost. -->
+	<!-- App CSS -->
 	<style>
 		/* Strikes through the completed items */
 		li[data-todo-item-completed="true"] span {

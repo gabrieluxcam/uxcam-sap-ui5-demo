@@ -1,21 +1,20 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
 	<!-- UI5 renders dialogs into the sap-ui-static area at the end of <body>,
-	     OUTSIDE the app view's DOM subtree. Masking a container in the view
-	     does not cover this dialog — each sensitive control in popups needs
-	     its own annotation (or the dialog content gets tagged as a container). -->
+	     outside the app view's DOM subtree, so a mark on a container in the view
+	     is not an ancestor of this dialog. -->
 	<Dialog id="userProfileDialog" title="User Profile" contentWidth="26rem" draggable="true">
 		<content>
 			<VBox class="sapUiSmallMargin">
-				<Label text="Email — auto-masked (type=Email heuristic)" labelFor="profileEmailInput"/>
+				<Label text="Email (type Email)" labelFor="profileEmailInput"/>
 				<Input id="profileEmailInput" type="Email" value="erika.mustermann@example.com"/>
 
-				<Label text="Phone — auto-masked (type=Tel heuristic)" class="sapUiSmallMarginTop"/>
+				<Label text="Phone (type Tel)" class="sapUiSmallMarginTop"/>
 				<Input type="Tel" value="+49 170 1234567"/>
 
 				<Label text="IBAN (no mark)" class="sapUiSmallMarginTop"/>
 				<Input value="DE89 3704 0044 0532 0130 00"/>
 
-				<Label text="IBAN — masked via data-uxc CustomData" class="sapUiSmallMarginTop"/>
+				<Label text="IBAN (marked with data-uxc)" class="sapUiSmallMarginTop"/>
 				<Input value="DE89 3704 0044 0532 0130 00">
 					<customData>
 						<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
