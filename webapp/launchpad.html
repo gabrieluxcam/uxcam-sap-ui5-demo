@@ -20,7 +20,7 @@
 					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
 					occlusion: {
 						// Everything is masked by default; only elements inside .uxc-show are readable.
-						// input/textarea/select/.sapMSlt stay masked even inside .uxc-show.
+						// Form fields are listed too: .uxc-show would otherwise make their values readable.
 						mask: ['html', 'input', 'textarea', 'select', '.sapMSlt', '.uxc-mask'],
 						unmask: ['.uxc-show'],
 						url: function (u) { return u; },

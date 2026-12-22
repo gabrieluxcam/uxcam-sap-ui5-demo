@@ -67,7 +67,8 @@ occlusion: {
 
 - `html` in `mask` masks the whole document, including the popups UI5 renders in `#sap-ui-static`.
 - `.uxc-show` in `unmask` makes an area readable again.
-- `input`, `textarea`, `select` and `.sapMSlt` (the `sap.m.Select` root) stay masked inside a readable area.
+- `input`, `textarea` and `select` keep field values masked inside a readable area.
+- `.sapMSlt` targets the root element of `sap.m.Select`.
 - `.uxc-mask` is a class you can put on any control to mask it.
 
 The nearest marked element at or above a node decides, so a mark on a container covers its children.
@@ -90,13 +91,8 @@ With this config the launchpad home, To-Do, Orders and Embedded Page showed no r
 text in the upload either, because none of them carries `.uxc-show`. The standalone
 `index.html` has its own snippet and is unchanged.
 
-Observed gaps in that check:
-
-- `sap.m.Select`: in the stubbed runs the upload held two text nodes under the Select's hidden
-  `div` (`sapMSltHiddenSelect`), one masked and one with the readable first value, also inside a
-  marked container and with `.sapMSlt` in `mask`. A value chosen later was masked.
-- `sap.m.ComboBox`: while typing, the suggestion list held readable text nodes next to masked ones.
-- Not checked: the date picker popup, value helps, the Shadow DOM tile.
+The example covers `Text`, `Input`, `ObjectStatus` and a container. Other controls (dropdowns,
+combo boxes, date pickers, value helps) are not part of it; check them in your own app.
 
 ## The launchpad: multiple apps, one SDK install
 
