@@ -13,8 +13,7 @@ sap.ui.define([
 			oDetailPage.bindElement(oContext.getPath());
 			this.byId("ordersNav").to(oDetailPage);
 
-			// SPA route change: the SDK records URL updates, so the replay
-			// timeline shows which order was opened.
+			// Each order gets its own address.
 			window.location.hash = "#/app/orders/order/" + oContext.getProperty("id");
 			if (window.uxc && typeof window.uxc.event === "function") {
 				window.uxc.event("order_opened", { order: oContext.getProperty("id") });
