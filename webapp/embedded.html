@@ -3,8 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<title>Embedded (same-origin iframe)</title>
-	<!-- NO UXCam snippet in this document — the SDK in the parent page
-	     captures same-origin iframes automatically (recordIframes). -->
+	<!-- No UXCam snippet in this document. The launchpad shows it in a same-origin iframe. -->
 	<style>
 		body { font-family: "72", Arial, sans-serif; margin: 2rem; color: #1d2d3e; }
 		label { display: block; margin-top: 1rem; font-size: 0.85rem; }
@@ -15,20 +14,20 @@
 </head>
 <body>
 	<h2>Same-origin iframe</h2>
-	<p>This page contains <strong>no UXCam snippet</strong> — the SDK installed in the
-		parent launchpad captures it automatically, including its masking rules.</p>
+	<p>This page contains <strong>no UXCam snippet</strong>. The launchpad shows it in an iframe
+		from the same origin.</p>
 
 	<form onsubmit="return false">
-		<label>Email (auto-masked inside the iframe too)
+		<label>Email (type Email)
 			<input type="email" value="frame.user@example.com">
 		</label>
-		<label>Free text (records verbatim)
+		<label>Free text (no mark)
 			<input type="text" value="typed inside an iframe">
 		</label>
 	</form>
 
 	<div class="secret" data-uxc="obfuscated">
-		Container-masked block inside the iframe: card 4111 1111 1111 1111
+		Block marked with data-uxc inside the iframe: card 4111 1111 1111 1111
 	</div>
 
 	<button id="counterBtn">Clicked 0 times</button>

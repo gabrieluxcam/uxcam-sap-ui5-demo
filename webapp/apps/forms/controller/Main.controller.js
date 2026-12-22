@@ -24,11 +24,47 @@ sap.ui.define([
 			this.getView().setModel(new JSONModel({
 				products: this._createProducts(8),
 				bigList: this._createListItems(100),
-				live: { counter: 0, value: 30, percent: 40, status: "Idle", state: "None", log: [] }
+				live: { counter: 0, value: 30, percent: 40, status: "Idle", state: "None", log: [] },
+				caseSummary: { officer: "", applicant: "" },
+				cases: [],
+				hearings: []
 			}));
+			this.onLoadCases();
+		},
+
+		// Stands in for a backend call: the made-up data reaches the model 1.5 seconds later,
+		// so the bound controls get their text after the page was first rendered.
+		onLoadCases() {
+			const oModel = this.getView().getModel();
+			oModel.setProperty("/caseSummary", { officer: "", applicant: "" });
+			oModel.setProperty("/cases", []);
+			oModel.setProperty("/hearings", []);
+			clearTimeout(this._iCasesTimer);
+			this._iCasesTimer = setTimeout(() => {
+				oModel.setProperty("/caseSummary", { officer: "RT-OFFICER-3101", applicant: "RT-APPLICANT-3202" });
+				oModel.setProperty("/cases", [1, 2, 3].map((i) => ({
+					id: "RT-CASE-410" + i,
+					applicant: "RT-NAME-420" + i,
+					status: "RT-STATUS-430" + i
+				})));
+				oModel.setProperty("/hearings", [1, 2, 3].map((i) => ({
+					title: "RT-HEARING-510" + i,
+					room: "RT-ROOM-520" + i
+				})));
+			}, 1500);
+		},
+
+		async onOpenCaseDialog() {
+			this._pCaseDialog ??= this.loadFragment({ name: "uxcam.demo.apps.forms.fragment.CaseDialog" });
+			(await this._pCaseDialog).open();
+		},
+
+		async onCloseCaseDialog() {
+			(await this._pCaseDialog).close();
 		},
 
 		onExit() {
+			clearTimeout(this._iCasesTimer);
 			this._stopLiveUpdates();
 		},
 
@@ -48,7 +84,7 @@ sap.ui.define([
 		_createListItems(iCount, iOffset = 0) {
 			return Array.from({ length: iCount }, (_, i) => ({
 				title: "Item " + (iOffset + i + 1),
-				description: "Generated row for growing-list capture",
+				description: "Generated row",
 				info: (iOffset + i) % 3 === 0 ? "new" : ""
 			}));
 		},
@@ -62,13 +98,13 @@ sap.ui.define([
 
 		onOpenDialog() {
 			this._oDialog ??= new Dialog({
-				title: "Popup stress: Dialog",
+				title: "Dialog",
 				contentWidth: "24rem",
 				content: new VBox({
 					items: [
-						new Label({ text: "Email (auto-masked, even in sap-ui-static)" }),
+						new Label({ text: "Email (type Email)" }),
 						new Input({ type: "Email", value: "popup.user@example.com" }),
-						new Label({ text: "Plain input (verbatim)" }).addStyleClass("sapUiTinyMarginTop"),
+						new Label({ text: "Plain input (no mark)" }).addStyleClass("sapUiTinyMarginTop"),
 						new Input({ value: "typed in a dialog" })
 					]
 				}).addStyleClass("sapUiSmallMargin"),

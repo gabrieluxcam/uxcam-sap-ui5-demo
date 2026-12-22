@@ -1,0 +1,23 @@
+<core:FragmentDefinition
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+
+	<!-- Opened by the controller with loadFragment. UI5 renders a dialog outside the view,
+	     in #sap-ui-static, so it needs its own class="uxc-show" to be a readable area. -->
+	<Dialog title="Dialog from a fragment" contentWidth="26rem" class="uxc-show">
+		<content>
+			<VBox class="sapUiSmallMargin">
+				<Text text="Dialog text, no mark DLG-VISIBLE-2101"/>
+				<Text text="Dialog text, marked DLG-SECRET-2202">
+					<customData>
+						<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+					</customData>
+				</Text>
+				<Text text="Dialog text with class DLG-CLASS-2303" class="uxc-mask"/>
+			</VBox>
+		</content>
+		<endButton>
+			<Button text="Close" press=".onCloseCaseDialog"/>
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

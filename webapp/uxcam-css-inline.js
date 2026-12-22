@@ -1,12 +1,6 @@
 /*
- * Replay-compatibility helper: copy every same-origin <link rel="stylesheet">
- * into a literal <style> tag next to it.
- *
- * Why: the UXCam replay players resolve external stylesheets either via a
- * backend css-proxy (broken in some player builds) or via recordStylesheets
- * CSS events (not supported by all player builds). Plain <style> text is
- * captured as ordinary DOM by every SDK/player version, so replays stay
- * styled regardless of which player renders the session.
+ * Copies every same-origin <link rel="stylesheet"> into a literal <style> tag
+ * next to it, so the page's CSS is part of the document itself.
  *
  * url(...) values inside rules are rebased against the sheet's href, since
  * the copied text no longer lives at the stylesheet's URL.
