@@ -82,15 +82,21 @@ The nearest marked element at or above a node decides, so a mark on a container 
 
 `<customData>` needs `xmlns:core="sap.ui.core"` on the view.
 
-Checked with the live SDK script in Chromium against stubbed UXCam servers, by reading the
-uploaded data, in December 2026.
+Checked in December 2026 with the live SDK script in Chromium against stubbed UXCam servers,
+by reading the uploaded data. "Masked" means the readable text is absent from the upload and
+letters and digits arrive as `*`.
 
-Known gaps found in that check:
+With this config the launchpad home, To-Do, Orders and Embedded Page showed no readable page
+text in the upload either, because none of them carries `.uxc-show`. The standalone
+`index.html` has its own snippet and is unchanged.
 
-- The first value of a `sap.m.Select` is uploaded readable, even inside a marked container and
-  with `.sapMSlt` in `mask`. UI5 writes that text twice while rendering. A value chosen later is masked.
-- A `sap.m.ComboBox` suggestion was uploaded readable once while typing, for the same reason.
-- The date picker popup was not checked.
+Observed gaps in that check:
+
+- `sap.m.Select`: in the stubbed runs the upload held two text nodes under the Select's hidden
+  `div` (`sapMSltHiddenSelect`), one masked and one with the readable first value, also inside a
+  marked container and with `.sapMSlt` in `mask`. A value chosen later was masked.
+- `sap.m.ComboBox`: while typing, the suggestion list held readable text nodes next to masked ones.
+- Not checked: the date picker popup, value helps, the Shadow DOM tile.
 
 ## The launchpad: multiple apps, one SDK install
 
