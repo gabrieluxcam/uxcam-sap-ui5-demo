@@ -21,10 +21,10 @@
 	const PARAM = "appKey";
 	const SDK_URL = "https://websdk-recording.uxcam.com/index.js";
 
-	// App keys are letters, digits and hyphens (EU keys contain "-eu-").
+	// App keys are accepted when they hold only letters, digits, hyphens and underscores (EU keys contain "-eu-").
 	function clean(value) {
 		const key = String(value || "").trim();
-		return /^[A-Za-z0-9-]{4,100}$/.test(key) ? key : "";
+		return /^[A-Za-z0-9_-]{4,100}$/.test(key) ? key : "";
 	}
 
 	function readSaved() {
@@ -131,7 +131,7 @@
 			event.preventDefault();
 			const key = clean(input.value);
 			if (!key) {
-				note.textContent = "That does not look like an app key (letters, digits and hyphens only).";
+				note.textContent = "That does not look like an app key (letters, digits, hyphens and underscores only).";
 				note.style.color = "#aa0808";
 				return;
 			}
@@ -179,7 +179,7 @@
 		// Masked in recordings: the key and its last characters are never sent readable.
 		bar.setAttribute("data-uxc", "obfuscated");
 		if (urlKeyRejected) {
-			buildForm(bar, key, "The appKey in the address is not a valid key (letters, digits and hyphens only). It was not saved.");
+			buildForm(bar, key, "The appKey in the address is not a valid key (letters, digits, hyphens and underscores only). It was not saved.");
 		} else if (key) {
 			buildStatus(bar, key);
 		} else {

@@ -78,7 +78,7 @@ recorded by the SDK. Use a normal browser window.
 |---|---|
 | To-Do List | The To-Do sample app, with a user profile dialog that holds a few form fields and two panels |
 | Forms & Controls | An "Occlusion" tab (see below) with two fragments and data bound at runtime, about 20 input controls, a table and a growing list, layout and media controls, popups (dialog, popover, message box, toast, action sheet, busy dialog) and a tab that updates the page several times per second |
-| Orders | A list page and a detail page per order with its own address (`#/app/orders/order/4711`). Its XML has no occlusion change for the list page |
+| Orders | A list page and a detail page per order with its own address (`#/app/orders/order/4711`). The list page carries no occlusion mark |
 | Embedded Page | `embedded.html` in a same-origin iframe |
 | Shadow DOM | A web component that renders into a shadow root, next to the same card in normal DOM. `?shadow=on` turns on the SDK option `recordShadowDom` |
 
@@ -89,8 +89,8 @@ The apps send a few custom events through `window.uxc.event(...)` when the SDK i
 (`app_opened`, `order_opened`, `todo_added` and others); see the controllers.
 
 Labels that say "no mark" sit on fields without any occlusion mark. What is recorded for them
-depends on the page: `launchpad.html` masks everything outside the areas it unmasks,
-`index.html` sets no mask list.
+depends on the page: `launchpad.html` puts the whole page under its mask list and unmasks a few
+areas, `index.html` sets no mask list.
 
 For what the SDK masks by default and all masking options, see UXCam's
 [occlusion documentation](https://developer.uxcam.com/docs/occlusion-hide-sensitive-data).
@@ -120,11 +120,12 @@ occlusion: {
 }
 ```
 
-`html` in `mask` hides everything by default; `unmask` opens the areas that may be read.
+`html` in `mask` puts the whole page under the mask rule; `unmask` opens the areas that may be
+read. What was checked with this config is listed under "How this was checked".
 
 | | What you change | Effort | In this demo | Result in the check |
 |---|---|---|---|---|
-| **A. No XML change** | Only the SDK options: unmask areas by a selector the app already renders | One selector per area, no change to the app. Needs ids or classes that stay the same | Orders list page, opened by `[id$="--listPage"]`. The Orders XML is unchanged | The list page text was recorded readable. The order detail page of the same app was not |
+| **A. No XML change** | Only the SDK options: unmask areas by a selector the app already renders | One selector per area, no change to the app. Needs ids or classes that stay the same | Orders list page, opened by `[id$="--listPage"]`. The list page has no mark and nothing was added to its XML for this | The list page text was recorded readable. The order detail page of the same app was not |
 | **B. One mark per view, fragment or container** | A class, or `CustomData`, on the container in XML | One line per view or fragment | Forms, "Occlusion" tab: `class="uxc-show"` on the tab's `VBox`; `CustomData` on a `VBox` and on a `List`; a dialog fragment with `class="uxc-show"` | Text inside the readable container was readable. Everything inside a marked container was masked |
 | **C. One mark per field** | `CustomData`, or a class, on one control | One mark per field, or one per column on a table's cell template | Forms, "Occlusion" tab: a marked `Input` and `Text`; a table column marked once on its template | The marked field was masked; its unmarked neighbours stayed readable |
 
@@ -168,8 +169,8 @@ view: its unmarked text was readable inside the readable area, its marked text, 
 and `uxc-mask` text were masked.
 
 `CaseDialog.fragment.xml` is opened as a dialog. UI5 renders a dialog outside the view, in
-`#sap-ui-static`, so a mark on the view does not reach it. Without a mark of its own the dialog
-is masked by `html`. This one has `class="uxc-show"` on the `Dialog`: its title and unmarked text
+`#sap-ui-static`, so a mark on the view does not reach it. Without a mark of its own a dialog
+falls under the `html` rule like the rest of the page. This one has `class="uxc-show"` on the `Dialog`: its title and unmarked text
 were readable, its marked text and `uxc-mask` text were masked.
 
 ### Data bound at runtime

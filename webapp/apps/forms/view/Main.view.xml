@@ -47,7 +47,7 @@
 							<Text text="Case number CLASS-SECRET-8008" class="uxc-mask"/>
 
 							<Title text="For comparison: unmarked fields" class="sapUiSmallMarginTop"/>
-							<Label text="Unmarked Input (masked by 'input' in the mask list)"/>
+							<Label text="Input, no mark"/>
 							<Input value="PLAIN-INPUT-9009"/>
 
 							<Title text="From a fragment (CaseNotes.fragment.xml)" class="sapUiSmallMarginTop"/>

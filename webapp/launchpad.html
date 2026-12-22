@@ -16,7 +16,7 @@
 			// Default: everything is masked; only the areas listed in unmask are readable.
 			//   .uxc-show            a class the XML views put on a container (see Forms)
 			//   [id$="--listPage"]   an id the Orders app already renders; its XML is unchanged
-			// input, textarea and select are listed too, so that field values stay masked inside a readable area.
+			// input, textarea and select are listed too, for fields inside a readable area.
 			var occlusion = {
 				mask: ['html', 'input', 'textarea', 'select', '.uxc-mask'],
 				unmask: ['.uxc-show', '[id$="--listPage"]']
