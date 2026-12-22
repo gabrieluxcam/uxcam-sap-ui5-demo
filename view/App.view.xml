@@ -60,7 +60,7 @@
 								</CustomListItem>
 							</List>
 
-							<Panel headerText="Account overview (not masked — records verbatim)" class="sapUiSmallMarginTop">
+							<Panel headerText="Account overview (no mark)" class="sapUiSmallMarginTop">
 								<content>
 									<VBox class="sapUiSmallMargin">
 										<Label text="Account holder"/>
@@ -71,10 +71,8 @@
 								</content>
 							</Panel>
 
-							<!-- One data-uxc annotation on the container masks every
-							     descendant (text, inputs, images) in the replay —
-							     no per-field tagging needed. -->
-							<Panel headerText="Payment details (container-masked via data-uxc)" class="sapUiSmallMarginTop">
+							<!-- One data-uxc mark on the container, none on its children. -->
+							<Panel headerText="Payment details (container marked with data-uxc)" class="sapUiSmallMarginTop">
 								<customData>
 									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
 								</customData>

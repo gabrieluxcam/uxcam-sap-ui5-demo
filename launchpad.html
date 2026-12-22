@@ -6,44 +6,48 @@
 	<title>UXCam × SAP UI5 Launchpad</title>
 	<link rel="icon" href="data:,">
 
-	<!-- UXCam Web SDK — ONE install in the shell document covers every app
-	     opened from the launchpad (they all render into this same DOM).
-	     Replace YOUR_APP_KEY_HERE with the Web app key from the UXCam dashboard. -->
+	<!-- UXCam Web SDK: ONE install in the shell document covers every app opened from the
+	     launchpad (they all render into this same DOM). uxcam-key.js loads it only when the
+	     visitor has given an app key (?appKey=... or the bar at the top). The key is kept in
+	     the browser's localStorage; none is stored in this file. -->
 	<script>
-		(function (w) {
-			var q = [];
-			w.uxc = {
-				__t: q, __ak: 'gqvqcz7zrnez9bp',
-				__o: {
-					// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
-					// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
-					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
-					occlusion: {
-						url: function (u) { return u; },
-						queryParams: ['token', 'sessionid']
-					}
-				},
-				event: function () { q.push(['event', arguments]); },
-				setUserIdentity: function () { q.push(['setUserIdentity', arguments]); },
-				setUserProperty: function () { q.push(['setUserProperty', arguments]); },
-				setUserProperties: function () { q.push(['setUserProperties', arguments]); },
-				abort: function () { q.push(['abort', arguments]); }
+		(function () {
+			var params = new URLSearchParams(window.location.search);
+			// Default: 'html' puts the whole page under the mask rule; unmask opens areas.
+			//   .uxc-show            a class the XML views put on a container (see Forms)
+			//   [id$="--listPage"]   an id the Orders list page already renders. It matches
+			//                        every element in the launchpad whose id ends this way.
+			// 'input' and 'textarea' match those HTML elements inside an opened area. A control
+			// that renders neither element is not matched by them. See the README for what
+			// was checked.
+			var occlusion = {
+				mask: ['html', 'input', 'textarea', '.uxc-mask'],
+				unmask: ['.uxc-show', '[id$="--listPage"]']
 			};
-			var s = document.createElement('script');
-			s.src = 'https://websdk-recording.uxcam.com/index.js';
-			s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
-			s.id = 'uxcam-web-sdk';
-			document.head.appendChild(s);
-		})(window);
-	</script>
+			// ?occlusion=marks is the reverse direction: no 'html' in the mask list, so only
+			// what carries data-uxc="obfuscated" or the class uxc-mask is masked by this
+			// config. The SDK's own default masking of some input types still applies.
+			if (params.get('occlusion') === 'marks') {
+				occlusion = { mask: ['.uxc-mask'] };
+			}
+			occlusion.url = function (u) { return u; };
+			occlusion.queryParams = ['token', 'sessionid', 'appKey', 'appkey'];
 
-	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
-	     stay styled on every player build (see file header for details). -->
+			window.uxcDemoOptions = {
+				// SDK option recordStylesheets; ?uxcss=off turns it off.
+				recordStylesheets: params.get('uxcss') !== 'off',
+				// SDK option recordShadowDom, off by default; ?shadow=on turns it on.
+				recordShadowDom: params.get('shadow') === 'on',
+				occlusion: occlusion
+			};
+		})();
+	</script>
+	<script src="uxcam-key.js"></script>
+
+	<!-- Copies same-origin stylesheet links into literal <style> tags. -->
 	<script src="uxcam-css-inline.js" defer></script>
 
-	<!-- UI5 served same-origin (ui5 serve / ui5 build): recordStylesheets can only
-	     inline CSS it can read via cssRules, and cross-origin CDN sheets throw a
-	     SecurityError. Same-origin CSS gets fully inlined into the recording. -->
+	<!-- UI5 is served from the same origin as this page (ui5 serve / ui5 build). -->
 	<script id="sap-ui-bootstrap"
 		src="resources/sap-ui-core.js"
 		data-sap-ui-libs="sap.m,sap.f,sap.ui.layout"
@@ -59,6 +63,8 @@
 	</script>
 </head>
 
-<body class="sapUiBody" id="content">
+<body class="sapUiBody">
+	<!-- UI5 renders into this element, not into <body>, so the app key bar (uxcam-key.js) stays in place. -->
+	<div id="content" style="height: 100%"></div>
 </body>
 </html>

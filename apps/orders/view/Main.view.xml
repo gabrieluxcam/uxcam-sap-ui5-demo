@@ -61,8 +61,7 @@
 							</IconTabFilter>
 
 							<IconTabFilter text="Customer" icon="sap-icon://customer">
-								<!-- Whole tab content container-masked: contact data is
-								     unreadable in the replay while layout stays intact. -->
+								<!-- The whole tab content is marked once, on its container. -->
 								<VBox>
 									<customData>
 										<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
@@ -84,7 +83,7 @@
 
 							<IconTabFilter text="Notes" icon="sap-icon://notes">
 								<VBox class="sapUiSmallMargin">
-									<TextArea rows="4" width="100%" placeholder="Type a note — captured keystroke by keystroke"/>
+									<TextArea rows="4" width="100%" placeholder="Type a note"/>
 									<Button text="Save note" press=".onSaveNote" class="sapUiTinyMarginTop"/>
 								</VBox>
 							</IconTabFilter>
