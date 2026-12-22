@@ -105,7 +105,7 @@ occlusion: {
 }
 ```
 
-- `html` in `mask` applies the mask to the whole document. That includes `#sap-ui-static`, where UI5 renders dialogs and other popups.
+- `html` in `mask` applies the mask to the whole document. UI5 renders dialogs outside the view, in `#sap-ui-static`; in the check, the text of a `Dialog` and a `MessageBox` was masked this way.
 - `.uxc-show` in `unmask` makes an area readable again.
 - `input`, `textarea` and `select` keep field values masked inside a readable area.
 - `.sapMSlt` targets the root element of `sap.m.Select`.
