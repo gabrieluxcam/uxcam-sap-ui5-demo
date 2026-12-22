@@ -51,6 +51,47 @@ never leaves the browser.
 | 8 | **User identity & properties** — `setUserIdentity` / `setUserProperty` on init | `App.controller.js` `onInit` |
 | 9 | **One snippet per document** — same-origin iframes and all UI5 components in one DOM are covered by a single install | `webapp/index.html` |
 
+## Occlusion from XML views
+
+The launchpad masks everything by default and opens only the areas that are marked in the
+XML views. Open `launchpad.html#/app/forms`, first tab "Occlusion". All data in it is made up.
+
+Config, in the snippet in `webapp/launchpad.html`:
+
+```js
+occlusion: {
+	mask: ['html', 'input', 'textarea', 'select', '.sapMSlt', '.uxc-mask'],
+	unmask: ['.uxc-show']
+}
+```
+
+- `html` in `mask` masks the whole document, including the popups UI5 renders in `#sap-ui-static`.
+- `.uxc-show` in `unmask` makes an area readable again.
+- `input`, `textarea`, `select` and `.sapMSlt` (the `sap.m.Select` root) stay masked inside a readable area.
+- `.uxc-mask` is a class you can put on any control to mask it.
+
+The nearest marked element at or above a node decides, so a mark on a container covers its children.
+
+| What | XML | Rendered HTML | Result |
+|---|---|---|---|
+| Readable area | `<Page class="uxc-show">` | `<div class="sapMPage ... uxc-show">` | Text inside is sent readable. A view without the class (Orders) stays masked. |
+| One field | `<Input><customData><core:CustomData key="uxc" value="obfuscated" writeToDom="true"/></customData></Input>` | `<div data-uxc="obfuscated" class="sapMInputBase ... sapMInput"><div><input ...></div></div>` | The attribute lands on the control's root `div`, not on the inner `<input>`. The value and what is typed are masked, also with `input` removed from `mask`. |
+| One text | `<Text>` with the same `customData` | `<span data-uxc="obfuscated" class="sapMText ...">` | Text is masked. |
+| A container | `<VBox>` with the same `customData` | `<div data-uxc="obfuscated" class="sapMFlexBox sapMVBox ...">` | Child `Text`, `Input` and `ObjectStatus` are masked. |
+| A class | `<Text class="uxc-mask">` | `<span class="sapMText ... uxc-mask">` | Text is masked. It needs `.uxc-mask` in `mask`. |
+
+`<customData>` needs `xmlns:core="sap.ui.core"` on the view.
+
+Checked with the live SDK script in Chromium against stubbed UXCam servers, by reading the
+uploaded data, in December 2026.
+
+Known gaps found in that check:
+
+- The first value of a `sap.m.Select` is uploaded readable, even inside a marked container and
+  with `.sapMSlt` in `mask`. UI5 writes that text twice while rendering. A value chosen later is masked.
+- A `sap.m.ComboBox` suggestion was uploaded readable once while typing, for the same reason.
+- The date picker popup was not checked.
+
 ## The launchpad: multiple apps, one SDK install
 
 `launchpad.html` is a portal shell in the spirit of a Fiori Launchpad: a tile

@@ -7,10 +7,62 @@
 	displayBlock="true"
 	height="100%">
 
-	<Page showHeader="false">
+	<!-- (a) class="uxc-show": this page is the visible area (occlusion.unmask: ['.uxc-show']) -->
+	<Page showHeader="false" class="uxc-show">
 		<content>
 			<IconTabBar expandable="false" class="sapUiResponsiveContentPadding" stretchContentHeight="false">
 				<items>
+
+					<IconTabFilter text="Occlusion" icon="sap-icon://hide">
+						<VBox class="sapUiSmallMargin">
+							<Title text="Visible area: this text is readable in the replay"/>
+							<Text text="Unmarked text VISIBLE-TEXT-1001"/>
+
+							<Title text="(b) Single fields marked with CustomData" class="sapUiSmallMarginTop"/>
+							<Label text="Marked Input"/>
+							<Input value="INPUT-SECRET-2002">
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+							</Input>
+							<Label text="Marked Text"/>
+							<Text text="National ID TEXT-SECRET-3003">
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+							</Text>
+
+							<Title text="(c) Container marked with CustomData" class="sapUiSmallMarginTop"/>
+							<VBox>
+								<customData>
+									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
+								</customData>
+								<Text text="Child text BOX-TEXT-4004"/>
+								<Input value="BOX-INPUT-5005"/>
+								<ObjectStatus title="Case" text="BOX-STATUS-6006" state="Warning"/>
+								<Select>
+									<items>
+										<core:Item key="a" text="BOX-SELECT-7007"/>
+										<core:Item key="b" text="BOX-OPTION-7008"/>
+									</items>
+								</Select>
+							</VBox>
+
+							<Title text="(d) Control with class uxc-mask" class="sapUiSmallMarginTop"/>
+							<Text text="Case number CLASS-SECRET-8008" class="uxc-mask"/>
+
+							<Title text="For comparison: unmarked fields" class="sapUiSmallMarginTop"/>
+							<Label text="Unmarked Input (masked by 'input' in the mask list)"/>
+							<Input value="PLAIN-INPUT-9009"/>
+							<Label text="Unmarked Select (masked by '.sapMSlt')"/>
+							<Select>
+								<items>
+									<core:Item key="a" text="PLAIN-SELECT-1010"/>
+									<core:Item key="b" text="PLAIN-OPTION-1011"/>
+								</items>
+							</Select>
+						</VBox>
+					</IconTabFilter>
 
 					<IconTabFilter text="Inputs" icon="sap-icon://edit">
 						<form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">

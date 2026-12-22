@@ -19,6 +19,10 @@
 					// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
 					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
 					occlusion: {
+						// Everything is masked by default; only elements inside .uxc-show are readable.
+						// input/textarea/select/.sapMSlt stay masked even inside .uxc-show.
+						mask: ['html', 'input', 'textarea', 'select', '.sapMSlt', '.uxc-mask'],
+						unmask: ['.uxc-show'],
 						url: function (u) { return u; },
 						queryParams: ['token', 'sessionid']
 					}
