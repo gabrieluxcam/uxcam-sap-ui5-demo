@@ -87,6 +87,10 @@ document and have no snippet of their own. Navigation is by address (`#/home`, `
 The apps send a few custom events through `window.uxc.event(...)` when the SDK is loaded
 (`app_opened`, `order_opened`, `todo_added` and others); see the controllers.
 
+Labels that say "no mark" sit on fields without any occlusion mark. What is recorded for them
+depends on the page: `launchpad.html` masks everything outside `.uxc-show`, `index.html` sets
+no mask list.
+
 For what the SDK masks by default and all masking options, see UXCam's
 [occlusion documentation](https://developer.uxcam.com/docs/occlusion-hide-sensitive-data).
 Do not type real personal data into the demo while it records.

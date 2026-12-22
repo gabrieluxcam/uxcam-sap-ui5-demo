@@ -60,7 +60,7 @@
 								</CustomListItem>
 							</List>
 
-							<Panel headerText="Account overview (not masked — records verbatim)" class="sapUiSmallMarginTop">
+							<Panel headerText="Account overview (no mark)" class="sapUiSmallMarginTop">
 								<content>
 									<VBox class="sapUiSmallMargin">
 										<Label text="Account holder"/>

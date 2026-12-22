@@ -68,7 +68,7 @@ sap.ui.define([
 					items: [
 						new Label({ text: "Email (auto-masked, even in sap-ui-static)" }),
 						new Input({ type: "Email", value: "popup.user@example.com" }),
-						new Label({ text: "Plain input (verbatim)" }).addStyleClass("sapUiTinyMarginTop"),
+						new Label({ text: "Plain input (no mark)" }).addStyleClass("sapUiTinyMarginTop"),
 						new Input({ value: "typed in a dialog" })
 					]
 				}).addStyleClass("sapUiSmallMargin"),

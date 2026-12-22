@@ -12,7 +12,7 @@
 				<Label text="Phone — auto-masked (type=Tel heuristic)" class="sapUiSmallMarginTop"/>
 				<Input type="Tel" value="+49 170 1234567"/>
 
-				<Label text="IBAN — NOT annotated: records verbatim" class="sapUiSmallMarginTop"/>
+				<Label text="IBAN (no mark)" class="sapUiSmallMarginTop"/>
 				<Input value="DE89 3704 0044 0532 0130 00"/>
 
 				<Label text="IBAN — masked via data-uxc CustomData" class="sapUiSmallMarginTop"/>

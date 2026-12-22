@@ -54,7 +54,7 @@
 					<IconTabFilter text="Inputs" icon="sap-icon://edit">
 						<form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4">
 							<form:content>
-								<Label text="Plain text (records verbatim)"/>
+								<Label text="Plain text (no mark)"/>
 								<Input value="Hello UI5"/>
 
 								<Label text="Email (auto-masked)"/>
@@ -70,7 +70,7 @@
 								<Input type="Number" value="42"/>
 
 								<Label text="Text area"/>
-								<TextArea rows="3" value="Multi-line content, captured as typed."/>
+								<TextArea rows="3" value="Multi-line sample content."/>
 
 								<Label text="Date picker"/>
 								<DatePicker value="2026-07-21" valueFormat="yyyy-MM-dd"/>
