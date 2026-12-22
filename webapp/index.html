@@ -6,36 +6,21 @@
 	<title>UXCam × SAP UI5 Demo</title>
 	<link rel="icon" href="data:,">
 
-	<!-- UXCam Web SDK — loads before the UI5 bootstrap.
-	     Explicit https:// (not protocol-relative) so it works on http://localhost.
-	     Replace YOUR_APP_KEY_HERE with the Web app key from the UXCam dashboard. -->
+	<!-- UXCam Web SDK: uxcam-key.js loads it before the UI5 bootstrap, but only when the
+	     visitor has given an app key (?appKey=... or the bar at the top). The key is kept
+	     in the browser's localStorage; none is stored in this file. -->
 	<script>
-		(function (w) {
-			var q = [];
-			w.uxc = {
-				__t: q, __ak: 'gqvqcz7zrnez9bp',
-				__o: {
-					// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
-					// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
-					recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
-					occlusion: {
-						url: function (u) { return u; },
-						queryParams: ['token', 'sessionid']
-					}
-				},
-				event: function () { q.push(['event', arguments]); },
-				setUserIdentity: function () { q.push(['setUserIdentity', arguments]); },
-				setUserProperty: function () { q.push(['setUserProperty', arguments]); },
-				setUserProperties: function () { q.push(['setUserProperties', arguments]); },
-				abort: function () { q.push(['abort', arguments]); }
-			};
-			var s = document.createElement('script');
-			s.src = 'https://websdk-recording.uxcam.com/index.js';
-			s.async = true; s.defer = true; s.crossOrigin = 'anonymous';
-			s.id = 'uxcam-web-sdk';
-			document.head.appendChild(s);
-		})(window);
+		window.uxcDemoOptions = {
+			// The app.uxcam.com player consumes these CSS events ([CSS INLINE]);
+			// uxcam-css-inline.js covers players that don't. ?uxcss=off disables.
+			recordStylesheets: new URLSearchParams(window.location.search).get('uxcss') !== 'off',
+			occlusion: {
+				url: function (u) { return u; },
+				queryParams: ['token', 'sessionid', 'appKey']
+			}
+		};
 	</script>
+	<script src="uxcam-key.js"></script>
 
 	<!-- Copies same-origin stylesheet links into literal <style> tags so replays
 	     stay styled on every player build (see file header for details). -->

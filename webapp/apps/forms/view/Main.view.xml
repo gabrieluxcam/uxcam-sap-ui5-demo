@@ -18,7 +18,7 @@
 							<Title text="Visible area: this text is readable in the replay"/>
 							<Text text="Unmarked text VISIBLE-TEXT-1001"/>
 
-							<Title text="(b) Single fields marked with CustomData" class="sapUiSmallMarginTop"/>
+							<Title text="Single fields marked with CustomData" class="sapUiSmallMarginTop"/>
 							<Label text="Marked Input"/>
 							<Input value="INPUT-SECRET-2002">
 								<customData>
@@ -32,7 +32,7 @@
 								</customData>
 							</Text>
 
-							<Title text="(c) Container marked with CustomData" class="sapUiSmallMarginTop"/>
+							<Title text="Container marked with CustomData" class="sapUiSmallMarginTop"/>
 							<VBox>
 								<customData>
 									<core:CustomData key="uxc" value="obfuscated" writeToDom="true"/>
@@ -42,7 +42,7 @@
 								<ObjectStatus title="Case" text="BOX-STATUS-6006" state="Warning"/>
 							</VBox>
 
-							<Title text="(d) Control with class uxc-mask" class="sapUiSmallMarginTop"/>
+							<Title text="Control with class uxc-mask" class="sapUiSmallMarginTop"/>
 							<Text text="Case number CLASS-SECRET-8008" class="uxc-mask"/>
 
 							<Title text="For comparison: unmarked fields" class="sapUiSmallMarginTop"/>
