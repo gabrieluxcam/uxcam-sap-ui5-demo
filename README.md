@@ -172,6 +172,11 @@ occlusion documentation for the list.
 The difference for something new that nobody marked: in this direction it is readable
 everywhere. With `html` in `mask` it is readable only if it lands inside an opened area.
 
+Marking a table or list is not enough in this mode. When a user clicks a row, UI5 copies its
+text into a hidden screen-reader area outside the table, and it can be recorded readable. Add
+`#sap-ui-static` to `mask` to cover it. This also masks dialogs, open dropdowns and toast
+messages. The default setup above (`html` in `mask`) already covers this.
+
 ### The marks in XML
 
 | What | XML | Rendered HTML | Result |
